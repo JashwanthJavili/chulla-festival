@@ -64,7 +64,7 @@ export function AboutFestivalDialog({ onClose }: { onClose: () => void }) {
               <h2 id="about-title" className="text-[1.5em] leading-tight text-maroon sm:text-[1.9em]">What is Chulla Festival?</h2>
             </div>
             <Ornament className="mt-2 sm:mt-3" />
-            <div className="mt-3 space-y-[0.45em] sm:mt-5 sm:space-y-[0.7em] text-justify hyphens-auto">
+            <div className="mt-3 space-y-[0.45em] sm:mt-5 sm:space-y-[0.7em] text-justify hyphens-none">
               {PARAGRAPHS.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             <p className="mt-[0.45em] font-display sm:mt-[0.7em] text-[1.45em] text-maroon">Jai Jagannath!</p>
