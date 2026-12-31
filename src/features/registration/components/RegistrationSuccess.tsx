@@ -13,16 +13,11 @@ interface RegistrationSuccessProps {
 
 const NOTCH = 'absolute top-1/2 size-5 -translate-y-1/2 rounded-full border border-gold/60 bg-canvas';
 
-/** Looks like a paper ticket: a heading, the devotee, a tear line, then the number and time to remember. */
+/** Looks like a paper ticket: the devotee, a tear line, then the number and time to remember. */
 const Ticket = ({ registration }: { registration: SavedRegistration }) => (
   <div className="mt-3 rounded-2xl border border-gold/60 bg-surface sm:mt-6">
-    <p className="flex items-center justify-center gap-3 rounded-t-[0.9375rem] bg-maroon py-1.5 font-display text-gold-light sm:py-2.5 sm:text-lg">
-      <span aria-hidden className="size-1.5 rotate-45 bg-gold" />
-      Chulla Festival
-      <span aria-hidden className="size-1.5 rotate-45 bg-gold" />
-    </p>
     <dl>
-      <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-0.5 px-5 pt-2.5 pb-1.5 text-left sm:gap-y-1.5 sm:px-7 sm:pt-4 sm:pb-3">
+      <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-0.5 px-5 pt-3.5 pb-1.5 text-left sm:gap-y-1.5 sm:px-7 sm:pt-5 sm:pb-3">
         <dt className="flex justify-between gap-1.5 text-muted">Name <span>:</span></dt>
         <dd className="line-clamp-2 font-semibold wrap-anywhere">{registration.devoteeName}</dd>
         <dt className="flex justify-between gap-1.5 text-muted">Prasadam item <span>:</span></dt>
