@@ -39,7 +39,7 @@ const Ticket = ({ registration }: { registration: SavedRegistration }) => (
           <dd className="text-[2.5rem] leading-none font-bold text-maroon tabular-nums sm:text-5xl">{padChullaNumber(registration.chullaNumber)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-muted">Your slot</dt>
+          <dt className="text-sm text-muted">Your selected slot</dt>
           <dd className="text-[1.0625rem] leading-10 font-bold whitespace-nowrap text-maroon sm:text-xl sm:leading-12">{formatTimeRange(registration.shiftTiming)}</dd>
         </div>
       </div>
