@@ -1,0 +1,888 @@
+# Project: Govinda Yatra – Chulla Festival Registration & Management System
+
+## 1. Project Overview
+
+Develop a clean, modern, visually appealing, and mobile-responsive web application for managing the **Chulla Festival during Govinda Yatra**.
+
+The application should have two main sections:
+
+1. **Devotee Registration Page** – Devotees can view the ingredients provided by the Yatra team, register for the Chulla Festival, and receive their automatically allotted Chulla number and shift.
+2. **Admin Dashboard** – Administrators can monitor registrations, manage devotees, track Chulla availability, view shift-wise occupancy, and export registration details.
+
+The application should be designed with a pleasant devotional atmosphere while maintaining a professional, modern web application experience.
+
+**Important:** For the initial development, use mock/sample data and a well-organized data/service layer. We will integrate Firebase Firestore later. Therefore, design the application and database structure in a way that allows Firebase integration without requiring major changes to the UI or business logic.
+
+---
+
+# 2. UI/UX Design Requirements
+
+The UI design is extremely important.
+
+Do not create a basic form-based website or a generic admin template.
+
+Create a polished, structured, and pleasant interface with:
+
+- A clean and modern visual design.
+- Proper spacing, padding, margins, and alignment.
+- Consistent typography and font hierarchy.
+- Well-designed cards and sections.
+- Subtle shadows, borders, and rounded corners.
+- Consistent color palette throughout the application.
+- Smooth transitions and subtle hover effects.
+- Responsive layouts for desktop, tablet, and mobile.
+- Proper loading, empty, error, and success states.
+- Clear visual distinction between primary and secondary actions.
+
+### Suggested visual direction
+
+Use a subtle devotional-inspired design.
+
+Suggested colors:
+- Primary: Deep maroon / saffron.
+- Secondary: Warm cream / off-white.
+- Accent: Muted gold.
+- Success: Green.
+- Error / Full: Red.
+- Background: Very light warm neutral.
+
+Avoid excessive religious decorations, bright gradients, unnecessary animations, and overcrowded layouts.
+
+The website should look elegant and welcoming.
+
+---
+
+# 3. Devotee Registration Page
+
+Create a dedicated registration page with the following sections.
+
+## A. Header / Hero Section
+
+Display:
+
+- Govinda Yatra branding.
+- Chulla Festival title.
+- A short welcoming description.
+- A visually attractive but subtle devotional-themed background or illustration.
+
+Suggested heading:
+
+"Chulla Festival – Devotee Registration"
+
+Suggested subtitle:
+
+"Join the sacred offering of preparing prasadam together during Govinda Yatra."
+
+## B. Ingredients Provided by the Yatra Team
+
+This section must be displayed prominently on the registration page.
+
+Use an attractive horizontal carousel or slider with ingredient categories.
+
+Each category should have:
+- A relevant ingredient image.
+- Category name.
+- Ingredient list.
+
+### Ingredient Categories
+
+**1. Rice & Grains**
+- Rice
+- Atta
+- Maida
+- Rava
+- Besan
+
+**2. Dals & Pulses**
+- Toor Dal
+- Moong Dal
+- Chana Dal
+- Urad Dal
+
+**3. Liquid & Dairy Items**
+- Oil
+- Ghee
+- Milk
+- Curd
+
+**4. Common Vegetables**
+- Potato
+- Tomato
+- Carrot
+- Beans
+- Green Peas
+- Ginger
+- Green Chilli
+
+**5. Leafy Vegetables**
+- Coriander Leaves
+- Curry Leaves
+- Spinach
+- Mint
+
+**6. Basic Spices**
+- Salt
+- Turmeric
+- Jeera
+- Mustard Seeds
+- Hing
+- Chilli Powder
+
+**7. Other Essentials**
+- Sugar
+- Jaggery
+- Coconut
+- Peanuts
+
+### Important Ingredient Image Requirements
+
+- Use relevant and high-quality images for each category.
+- Images should be visually consistent.
+- Do not show onion or garlic in any ingredient image.
+- Do not include onion or garlic in the ingredient list.
+- Keep images properly sized and cropped.
+- The carousel must be responsive and easy to navigate.
+- Do not allow ingredient images to become excessively large.
+
+### Important Information Notice
+
+Display a clearly visible information card:
+
+"The Yatra team will provide the above-mentioned ingredients in limited quantities per Chulla. Devotees are requested to bring any additional ingredients required for their prasadam preparation."
+
+This notice must remain visible even when registration is closed.
+
+## C. Registration Form
+
+Create a clean, structured registration form.
+
+Fields:
+
+1. Devotee Name – Required
+2. Contact Number – Required
+3. Prasadam Item Name – Required
+4. Additional Ingredients They Will Bring – Optional
+
+Additional ingredients should be entered as a text area or a well-designed multi-item input.
+
+### Form Validation
+
+- Devotee name cannot be empty.
+- Contact number must be validated.
+- Prasadam item name is mandatory.
+- Additional ingredients are optional.
+- Display validation errors near the corresponding fields.
+- Prevent duplicate submissions caused by repeated clicks.
+- Show a loading state while submitting.
+- Display a meaningful error message if registration fails.
+
+## D. Automatic Chulla and Shift Allocation
+
+This is one of the most important business requirements.
+
+There will be:
+
+- 4 shifts.
+- 30 Chullas per shift.
+- 30 devotees per shift.
+- 120 total Chullas.
+- 120 maximum registrations.
+
+Each Chulla can accommodate only one registered devotee.
+
+### Shift Configuration
+
+| Shift | Timing | Maximum Chullas |
+|---|---|---:|
+| Shift 1 | 8:00 AM – 8:30 AM | 30 |
+| Shift 2 | 8:30 AM – 9:00 AM | 30 |
+| Shift 3 | 9:00 AM – 9:30 AM | 30 |
+| Shift 4 | 9:30 AM – 10:00 AM | 30 |
+
+### Allocation Logic
+
+Implement automatic sequential allocation.
+
+Example:
+
+- First registration → Chulla 001, Shift 1.
+- Second registration → Chulla 002, Shift 1.
+- Continue until Chulla 030.
+- The 31st registration → Chulla 031, Shift 2.
+- Continue the same process until Chulla 120.
+
+The system must automatically move to the next shift when the previous shift is full.
+
+### Important Rules
+
+- Never allot the same Chulla number to two devotees.
+- Never exceed 30 registrations per shift.
+- Never exceed 120 registrations overall.
+- If all 120 Chullas are occupied, registration must automatically close.
+- Do not depend on frontend-only checks for allocation.
+- Implement allocation through a dedicated service function.
+- When connecting Firestore, use a Firestore transaction to ensure that simultaneous registrations cannot receive the same Chulla number.
+- Do not use a simple read-then-write process for production allocation because concurrent registrations may cause duplicate allocations.
+
+For the mock implementation, simulate this logic through a dedicated service layer.
+
+## E. Registration Success Page
+
+After successful registration, display an attractive confirmation screen.
+
+Suggested heading:
+
+"Registration Successful!"
+
+"Thank you for participating in the Chulla Festival."
+
+Display the following information prominently:
+
+- Devotee Name.
+- Chulla Number.
+- Allotted Shift.
+- Shift Timing.
+- Prasadam Item.
+
+Example:
+
+Chulla Number: 045
+
+Allotted Shift: Shift 2
+
+Timing: 8:30 AM – 9:00 AM
+
+Prasadam Item: Kheer
+
+Use a visually prominent Chulla number display.
+
+Provide a button to return to the registration page.
+
+---
+
+# 4. Admin Dashboard
+
+Create a separate admin section with a professional dashboard layout.
+
+Use a proper sidebar navigation on desktop and a suitable responsive navigation pattern on mobile.
+
+### Suggested Sidebar Menu
+
+1. Dashboard
+2. Registrations
+3. Chulla Availability
+4. Shift Management
+5. Settings
+
+Do not overcrowd the sidebar.
+
+## A. Dashboard Overview
+
+At the top, display summary cards.
+
+Required statistics:
+
+- Total Chullas: 120
+- Registered Chullas.
+- Available Chullas.
+- Total Devotees Registered.
+- Registration Completion Percentage.
+
+Use clean statistic cards with appropriate icons.
+
+### Registration Progress
+
+Display an overall progress indicator.
+
+Example:
+
+75 / 120 Chullas Registered
+
+62.5% Filled
+
+Use a progress bar.
+
+## B. Shift-wise Availability
+
+Display individual shift cards.
+
+Each shift card must show:
+
+- Shift number.
+- Shift timing.
+- Total capacity.
+- Registered count.
+- Available count.
+- Occupancy percentage.
+- Status: Available / Full.
+
+Example:
+
+Shift 1
+
+Timing: 8:00 AM – 8:30 AM
+
+Registered: 30 / 30
+
+Available: 0
+
+Status: Full
+
+Shift 2
+
+Timing: 8:30 AM – 9:00 AM
+
+Registered: 20 / 30
+
+Available: 10
+
+Status: Available
+
+Use green indicators for available slots and red indicators for full shifts.
+
+## C. Chulla Availability Visualization
+
+This section is important.
+
+Display all 120 Chulla numbers in a structured grid.
+
+Organize them into four groups:
+
+- Shift 1: Chulla 001–030.
+- Shift 2: Chulla 031–060.
+- Shift 3: Chulla 061–090.
+- Shift 4: Chulla 091–120.
+
+### Color Coding
+
+- Green: Available.
+- Red: Registered.
+
+Each Chulla should be represented by a small, well-designed numbered box.
+
+Example:
+
+001 002 003 004 005 ...
+
+When an administrator clicks a registered Chulla, show a detail panel or modal containing:
+
+- Chulla Number.
+- Devotee Name.
+- Contact Number.
+- Prasadam Item.
+- Additional Ingredients.
+- Registration Date and Time.
+- Shift Details.
+
+For an available Chulla, display its availability status.
+
+Include filters to view individual shifts.
+
+Make this section visually clear and easy to understand.
+
+## D. Registration Management
+
+Create a dedicated registration management page.
+
+Display registrations in a structured table.
+
+Columns:
+
+- Chulla Number.
+- Devotee Name.
+- Contact Number.
+- Prasadam Item.
+- Additional Ingredients.
+- Shift.
+- Timing.
+- Registration Date.
+- Actions.
+
+Features:
+
+- Search by devotee name.
+- Search by contact number.
+- Filter by shift.
+- Filter by Chulla number.
+- Sort registrations.
+- Pagination.
+- View registration details.
+- Edit registration.
+- Delete registration with confirmation.
+
+### Important
+
+If an admin deletes a registration, the corresponding Chulla should become available again.
+
+The allocation system should always assign the lowest available Chulla number in the configured allocation order.
+
+If a registration is edited, do not change its Chulla allocation unless an administrator explicitly performs a reassignment.
+
+Prevent duplicate allocations when editing or reassignment occurs.
+
+## E. Export Registrations
+
+Provide an Export to Excel button.
+
+The exported file should contain:
+
+- Chulla Number.
+- Devotee Name.
+- Contact Number.
+- Prasadam Item.
+- Additional Ingredients.
+- Shift.
+- Shift Timing.
+- Registration Date.
+
+Ensure the Excel file has clear column headings and properly formatted data.
+
+---
+
+# 5. Database Architecture – Firebase Firestore Ready
+
+We will integrate Firebase Firestore later.
+
+For now, create a clean and scalable database structure and use mock data that follows the same structure.
+
+Do not couple UI components directly to Firestore.
+
+Create a separate repository/service layer so the mock implementation can later be replaced with Firebase without rewriting the UI.
+
+## Suggested Firestore Collections
+
+### Collection 1: `registrations`
+
+Each document represents one devotee registration.
+
+Suggested document structure:
+
+```json
+{
+  "id": "registration_auto_id",
+  "devoteeName": "Sample Devotee",
+  "contactNumber": "9876543210",
+  "prasadamItem": "Kheer",
+  "additionalIngredients": [
+    "Cashews",
+    "Raisins",
+    "Cardamom"
+  ],
+  "chullaNumber": 45,
+  "chullaCode": "CH-045",
+  "shiftId": "shift_2",
+  "shiftNumber": 2,
+  "shiftTiming": {
+    "startTime": "08:30",
+    "endTime": "09:00"
+  },
+  "status": "active",
+  "createdAt": "Firestore Timestamp",
+  "updatedAt": "Firestore Timestamp"
+}
+```
+
+Use Firestore Timestamp values rather than manually formatted date strings in the actual implementation.
+
+### Collection 2: `shifts`
+
+Each document represents one shift.
+
+Example document: `shift_1`
+
+```json
+{
+  "shiftNumber": 1,
+  "name": "Shift 1",
+  "startTime": "08:00",
+  "endTime": "08:30",
+  "capacity": 30,
+  "registeredCount": 0,
+  "status": "available",
+  "displayOrder": 1
+}
+```
+
+Create four shift documents.
+
+### Collection 3: `chullas`
+
+Each document represents an individual Chulla.
+
+Example document: `chulla_001`
+
+```json
+{
+  "chullaNumber": 1,
+  "chullaCode": "CH-001",
+  "shiftId": "shift_1",
+  "shiftNumber": 1,
+  "status": "available",
+  "registrationId": null,
+  "createdAt": "Firestore Timestamp",
+  "updatedAt": "Firestore Timestamp"
+}
+```
+
+When registered:
+
+```json
+{
+  "chullaNumber": 1,
+  "chullaCode": "CH-001",
+  "shiftId": "shift_1",
+  "shiftNumber": 1,
+  "status": "registered",
+  "registrationId": "registration_auto_id",
+  "updatedAt": "Firestore Timestamp"
+}
+```
+
+Create 120 Chulla documents.
+
+### Collection 4: `appConfig`
+
+Example document: `festival_config`
+
+```json
+{
+  "festivalName": "Govinda Yatra",
+  "eventName": "Chulla Festival",
+  "totalShifts": 4,
+  "chullasPerShift": 30,
+  "totalChullas": 120,
+  "registrationOpen": true,
+  "maxRegistrations": 120,
+  "updatedAt": "Firestore Timestamp"
+}
+```
+
+This collection will allow administrators to manage basic event configuration later.
+
+## Database Design Rules
+
+- Use document IDs consistently.
+- Use references through IDs rather than duplicating entire documents.
+- Keep registration, shift, and Chulla relationships clear.
+- Maintain consistent status values.
+- Use server timestamps for audit fields.
+- Avoid unnecessary nested data.
+- Avoid maintaining the same count independently in multiple places without a clear consistency strategy.
+- Ensure deletion and reassignment update related Chulla and shift information correctly.
+- Use Firestore transactions or batched writes where appropriate.
+- Protect registration and admin operations through Firebase Security Rules when Firebase is integrated.
+- Do not expose admin-only operations to public users.
+
+## Firestore Allocation Strategy
+
+When Firebase is integrated:
+
+1. Start a Firestore transaction.
+2. Read the allocation counter or available Chulla records.
+3. Identify the lowest available Chulla number.
+4. Verify that the corresponding shift has capacity.
+5. Create the registration document.
+6. Update the Chulla document with the registration ID.
+7. Update the relevant shift count.
+8. Update the global allocation state if required.
+9. Commit the transaction.
+
+All operations must succeed together or fail together.
+
+For a scalable implementation, consider a dedicated `systemState` document containing the next allocation position, or a deterministic Chulla allocation strategy. Do not rely on an ordinary frontend counter.
+
+---
+
+# 6. Recommended Component Architecture
+
+Maintain a clean and modular folder structure.
+
+Do not write the entire application inside App.tsx or a single large component.
+
+Organize components by feature and responsibility.
+
+Suggested structure:
+
+```text
+src/
+│
+├── assets/
+│   ├── images/
+│   │   ├── ingredients/
+│   │   └── branding/
+│   └── icons/
+│
+├── components/
+│   ├── common/
+│   │   ├── Button
+│   │   ├── Input
+│   │   ├── Modal
+│   │   ├── Badge
+│   │   ├── LoadingSpinner
+│   │   ├── EmptyState
+│   │   └── ConfirmDialog
+│   │
+│   └── layout/
+│       ├── PublicLayout
+│       ├── AdminLayout
+│       ├── AdminSidebar
+│       └── AdminHeader
+│
+├── features/
+│   │
+│   ├── registration/
+│   │   ├── components/
+│   │   │   ├── RegistrationForm
+│   │   │   ├── IngredientCarousel
+│   │   │   ├── IngredientCard
+│   │   │   ├── IngredientNotice
+│   │   │   └── RegistrationSuccess
+│   │   ├── pages/
+│   │   │   └── RegistrationPage
+│   │   ├── services/
+│   │   │   └── registrationService
+│   │   ├── hooks/
+│   │   └── types/
+│   │
+│   ├── admin/
+│   │   ├── dashboard/
+│   │   │   ├── components/
+│   │   │   └── DashboardPage
+│   │   │
+│   │   ├── registrations/
+│   │   │   ├── components/
+│   │   │   └── RegistrationsPage
+│   │   │
+│   │   ├── chullas/
+│   │   │   ├── components/
+│   │   │   └── ChullaAvailabilityPage
+│   │   │
+│   │   └── shifts/
+│   │       ├── components/
+│   │       └── ShiftManagementPage
+│
+├── services/
+│   ├── repositories/
+│   │   ├── registrationRepository
+│   │   ├── chullaRepository
+│   │   └── shiftRepository
+│   │
+│   └── allocationService
+│
+├── data/
+│   ├── mockRegistrations
+│   ├── mockChullas
+│   ├── mockShifts
+│   └── mockIngredients
+│
+├── types/
+│   ├── registration.types
+│   ├── chulla.types
+│   ├── shift.types
+│   └── common.types
+│
+├── constants/
+│   ├── ingredientCategories
+│   ├── shiftConfig
+│   └── appConstants
+│
+├── utils/
+│   ├── dateUtils
+│   ├── validationUtils
+│   └── exportUtils
+│
+└── App
+```
+
+This is a suggested structure. Adjust file extensions according to the existing project setup.
+
+### Architecture Requirements
+
+- Keep UI components focused on presentation.
+- Keep business logic inside services.
+- Keep data structures inside types/interfaces.
+- Keep static configurations inside constants.
+- Keep mock data separate from components.
+- Avoid repeating the same UI code.
+- Create reusable components wherever appropriate.
+- Use meaningful component and variable names.
+- Avoid unnecessary abstraction and overengineering.
+- Use proper TypeScript interfaces if the project uses TypeScript.
+
+---
+
+# 7. Data Flow and Service Layer
+
+Create service functions for the following operations:
+
+### Registration Service
+
+- `getRegistrations()`
+- `createRegistration()`
+- `updateRegistration()`
+- `deleteRegistration()`
+- `getRegistrationById()`
+
+### Chulla Service
+
+- `getAllChullas()`
+- `getChullasByShift()`
+- `getAvailableChullas()`
+- `getChullaByNumber()`
+
+### Shift Service
+
+- `getAllShifts()`
+- `getShiftAvailability()`
+- `getShiftStatistics()`
+
+### Allocation Service
+
+- `allocateChulla()`
+- `releaseChulla()`
+- `getNextAvailableChulla()`
+
+### Dashboard Service
+
+- `getDashboardStatistics()`
+- `getOverallAvailability()`
+- `getShiftWiseStatistics()`
+
+Initially, these services should work with mock data.
+
+Later, we should be able to replace the mock repository implementation with Firebase Firestore implementation without changing the presentation components.
+
+---
+
+# 8. Authentication and Admin Access
+
+For the initial version:
+
+- Keep the devotee registration page publicly accessible.
+- Keep admin pages under a separate route.
+- Use a temporary mock admin authentication mechanism for development.
+- Do not treat frontend route protection as production security.
+- Prepare the architecture for Firebase Authentication.
+- Later, only authorized admin users should be able to access dashboard and management operations.
+- Public users must not be allowed to read or modify sensitive registration information.
+
+---
+
+# 9. Important Business Rules
+
+Follow these rules strictly:
+
+1. Total capacity is 120 Chullas.
+2. Four shifts are available.
+3. Each shift has exactly 30 Chullas.
+4. Each Chulla can have only one active registration.
+5. Registration must automatically allocate the next available Chulla.
+6. A full shift must not accept additional registrations.
+7. The next shift must be used when the current shift is full.
+8. Registration must close automatically when all 120 Chullas are occupied.
+9. Deleting a registration must release its Chulla.
+10. The lowest available Chulla should be allocated next.
+11. Editing registration details must not unintentionally change Chulla allocation.
+12. The ingredient section must remain visible even after registration closes.
+13. Additional ingredients are optional.
+14. Onion and garlic must not be included in ingredient lists or images.
+15. Dashboard counts and availability must always reflect the actual registration data.
+16. All allocation and capacity validations must be handled in the service/business logic layer, not just the UI.
+
+---
+
+# 10. Development Approach
+
+Follow this implementation sequence.
+
+### Phase 1 – Project Inspection
+
+- Inspect the existing project.
+- Identify the current framework, dependencies, routing, styling approach, and folder structure.
+- Do not unnecessarily replace existing configurations.
+- Identify reusable dependencies already installed.
+
+### Phase 2 – UI Development
+
+Build the devotee registration page first.
+
+Complete:
+- Header and hero.
+- Ingredient carousel.
+- Ingredient notice.
+- Registration form.
+- Success screen.
+
+Then build:
+- Admin layout.
+- Dashboard overview.
+- Shift availability.
+- Chulla grid.
+- Registration management.
+- Export functionality.
+
+### Phase 3 – Business Logic
+
+Implement:
+- Registration validation.
+- Automatic Chulla allocation.
+- Shift allocation.
+- Availability calculation.
+- Deletion and release logic.
+- Dashboard statistics.
+
+### Phase 4 – Mock Database
+
+Create realistic mock data following the proposed Firestore schema.
+
+Ensure the entire application works without Firebase.
+
+### Phase 5 – Validation
+
+Test the following scenarios:
+
+- First registration gets Chulla 001.
+- 30th registration gets Chulla 030.
+- 31st registration gets Chulla 031.
+- 120th registration gets Chulla 120.
+- 121st registration is rejected.
+- Deleting Chulla 010 makes it available again.
+- The next registration receives Chulla 010 if it is the lowest available slot.
+- Full shifts display the correct status.
+- Dashboard counts update correctly after registration and deletion.
+- Registration closes when capacity is reached.
+- Mobile and desktop layouts work properly.
+
+---
+
+# 11. Final Expectations
+
+The final application should feel like a polished, production-quality event registration platform.
+
+Prioritize:
+
+1. Pleasant and professional UI/UX.
+2. Clean component organization.
+3. Reusable components.
+4. Proper separation of UI and business logic.
+5. Firestore-ready database architecture.
+6. Accurate Chulla and shift allocation.
+7. Reliable registration management.
+8. Responsive design.
+9. Maintainable and readable code.
+
+## Important Instructions to Claude
+
+- First inspect the existing project before making changes.
+- Do not immediately start writing code without understanding the existing setup.
+- Do not put everything into a single component.
+- Do not hardcode mock registrations directly inside UI components.
+- Do not couple components to mock data or Firestore directly.
+- Do not implement fake Firestore integration.
+- Do not introduce unnecessary dependencies.
+- Do not compromise UI quality for faster implementation.
+- Do not make assumptions about business logic beyond the requirements above. Ask if something is genuinely unclear.
+- Implement the project in manageable stages.
+- After implementation, summarize the created components, folder structure, business logic, database design, and validation performed.
+
+**The goal is to build the complete frontend and functional mock-data implementation now, while keeping the architecture ready for a future Firebase Firestore integration.**s

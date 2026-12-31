@@ -1,0 +1,126 @@
+@import '@fontsource/marcellus/latin-400.css';
+@import '@fontsource/mukta/latin-400.css';
+@import '@fontsource/mukta/latin-500.css';
+@import '@fontsource/mukta/latin-600.css';
+@import '@fontsource/mukta/latin-700.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Mukta', 'Segoe UI', sans-serif;
+  --font-display: 'Marcellus', Georgia, serif;
+
+  --color-canvas: #fbf7f0;
+  --color-surface: #fffdf9;
+  --color-cream: #f5ecdd;
+  --color-line: #e8dccb;
+  --color-line-strong: #a08a74;
+
+  --color-ink: #33201c;
+  --color-muted: #6f5a50;
+
+  --color-maroon: #6e1423;
+  --color-maroon-dark: #540d19;
+  --color-maroon-deep: #3f0a13;
+  --color-saffron: #d97b1f;
+  --color-gold: #b88a3b;
+  --color-gold-light: #ecc98a;
+
+  --color-success: #2b7347;
+  --color-success-soft: #e6f2e8;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e6;
+
+  --shadow-card: 0 1px 2px rgb(84 13 25 / 0.05), 0 6px 20px -12px rgb(84 13 25 / 0.18);
+  --shadow-raised: 0 18px 44px -18px rgb(63 10 19 / 0.38);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+@utility control {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-line-strong);
+  background: white;
+  padding: 0.5rem 0.875rem;
+  transition: border-color 250ms ease, box-shadow 250ms ease;
+  &::placeholder {
+    color: #8b776b;
+  }
+  &:hover {
+    border-color: var(--color-gold);
+  }
+  /* One slim line on focus; the transparent outline is for Windows high-contrast mode. */
+  &:focus {
+    outline: 1px solid transparent;
+    border-color: var(--color-maroon);
+    box-shadow: 0 0 0 0.5px var(--color-maroon);
+  }
+  &:disabled {
+    border-color: var(--color-line);
+    background: var(--color-canvas);
+    color: var(--color-muted);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+    background: #fffafa;
+    &:focus {
+      box-shadow: 0 0 0 0.5px var(--color-danger);
+    }
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Yellow to red lettering, legible on the dark trees of the hero painting. */
+@utility flame-text {
+  background: linear-gradient(180deg, #ffe98a 18%, #ffc02e 42%, #ff7f1f 62%, #ff4a24 82%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 1px rgb(60 12 0 / 0.75)) drop-shadow(0 6px 18px rgb(30 8 0 / 0.6));
+}
