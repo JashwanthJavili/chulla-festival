@@ -17,6 +17,4 @@ export const ROUTES = {
   dashboard: '/admin',
   registrations: '/admin/registrations',
   attendance: '/admin/attendance',
-  slots: '/admin/slots',
-  settings: '/admin/settings',
 } as const;

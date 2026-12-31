@@ -6,10 +6,8 @@ import { ROUTES } from '@/constants/appConstants';
 import { AuthProvider } from '@/features/admin/auth/AuthContext';
 import { LoginPage } from '@/features/admin/auth/LoginPage';
 import { AttendancePage } from '@/features/admin/attendance/AttendancePage';
-import { DashboardPage } from '@/features/admin/dashboard/DashboardPage';
+import { HomePage } from '@/features/admin/home/HomePage';
 import { RegistrationsPage } from '@/features/admin/registrations/RegistrationsPage';
-import { SettingsPage } from '@/features/admin/settings/SettingsPage';
-import { SlotsPage } from '@/features/admin/slots/SlotsPage';
 import { RegistrationPage } from '@/features/registration/pages/RegistrationPage';
 import { RegistrationSuccessPage } from '@/features/registration/pages/RegistrationSuccessPage';
 
@@ -24,11 +22,10 @@ export const App = () => (
           </Route>
           <Route path={ROUTES.adminLogin} element={<LoginPage />} />
           <Route element={<AdminLayout />}>
-            <Route path={ROUTES.dashboard} element={<DashboardPage />} />
+            <Route path={ROUTES.dashboard} element={<HomePage />} />
             <Route path={ROUTES.registrations} element={<RegistrationsPage />} />
             <Route path={ROUTES.attendance} element={<AttendancePage />} />
-            <Route path={ROUTES.slots} element={<SlotsPage />} />
-            <Route path={ROUTES.settings} element={<SettingsPage />} />
+            <Route path="/admin/*" element={<Navigate to={ROUTES.dashboard} replace />} />
           </Route>
           <Route path="*" element={<Navigate to={ROUTES.register} replace />} />
         </Routes>

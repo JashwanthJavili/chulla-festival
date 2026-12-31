@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Alert } from '@/components/common/Alert';
 import { Button } from '@/components/common/Button';
+import { Dropdown } from '@/components/common/Dropdown';
 import { ErrorState } from '@/components/common/EmptyState';
+import { Field } from '@/components/common/Input';
 import { LoadingPanel } from '@/components/common/LoadingSpinner';
 import { Modal } from '@/components/common/Modal';
 import { useToast } from '@/components/common/Toast';
@@ -61,20 +63,19 @@ export function ReassignDialog({ registration, onClose }: { registration: Regist
         ) : options.chullas.length === 0 ? (
           <Alert>All Chullas are registered, so there is nowhere to move this devotee.</Alert>
         ) : (
-          <label className="block font-semibold">
-            New Chulla
-            <select className="control mt-1.5 font-normal" value={selected} onChange={(event) => setSelected(event.target.value)}>
-              <option value="">Choose an available Chulla</option>
-              {options.shifts.map((shift) => {
-                const free = options.chullas.filter((chulla) => chulla.shiftNumber === shift.shiftNumber);
-                return free.length > 0 && (
-                  <optgroup key={shift.shiftNumber} label={formatTimeRange(shift)}>
-                    {free.map(({ chullaNumber }) => <option key={chullaNumber} value={chullaNumber}>{padChullaNumber(chullaNumber)}</option>)}
-                  </optgroup>
-                );
-              })}
-            </select>
-          </label>
+          <Field id="new-chulla" label="New Chulla" required>
+            <Dropdown
+              id="new-chulla"
+              placeholder="Choose an available Chulla"
+              value={selected}
+              onChange={setSelected}
+              options={options.shifts.flatMap((shift) =>
+                options.chullas
+                  .filter((chulla) => chulla.shiftNumber === shift.shiftNumber)
+                  .map(({ chullaNumber }) => ({ value: String(chullaNumber), label: padChullaNumber(chullaNumber), group: formatTimeRange(shift) })),
+              )}
+            />
+          </Field>
         )}
         {error && <Alert>{error}</Alert>}
       </div>

@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 import { Button } from '@/components/common/Button';
+import { Dropdown } from '@/components/common/Dropdown';
 import type { ShiftStatistics } from '@/types/shift.types';
 import { formatCompactTimeRange } from '@/utils/dateUtils';
 import { hasFilters, NO_FILTERS, type RegistrationFilters } from '../registrationFilters';
@@ -23,15 +24,13 @@ export const RegistrationFilterBar = ({ shifts, filters, onChange }: Registratio
         onChange={(event) => onChange({ ...filters, search: event.target.value })}
       />
     </div>
-    <select
-      className="control w-auto! flex-1 sm:flex-none"
-      aria-label="Filter by slot"
+    <Dropdown
+      className="min-w-36 flex-1 sm:w-52 sm:flex-none"
+      label="Filter by slot"
       value={filters.shiftNumber}
-      onChange={(event) => onChange({ ...filters, shiftNumber: event.target.value })}
-    >
-      <option value="">All slots</option>
-      {shifts.map((shift) => <option key={shift.shiftId} value={shift.shiftNumber}>{formatCompactTimeRange(shift)}</option>)}
-    </select>
+      onChange={(shiftNumber) => onChange({ ...filters, shiftNumber })}
+      options={[{ value: '', label: 'All slots' }, ...shifts.map((shift) => ({ value: String(shift.shiftNumber), label: formatCompactTimeRange(shift) }))]}
+    />
     <input
       className="control w-32! flex-1 sm:flex-none"
       inputMode="numeric"

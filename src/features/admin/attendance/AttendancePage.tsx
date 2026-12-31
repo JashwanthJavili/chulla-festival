@@ -61,7 +61,7 @@ export function AttendancePage() {
     return (
       <>
         <AdminHeader title="Attendance" />
-        <div className="card"><EmptyState title="No slots yet">Add a slot on the Slots page first.</EmptyState></div>
+        <div className="card"><EmptyState title="No slots yet">Add a slot on the Home page first.</EmptyState></div>
       </>
     );
 

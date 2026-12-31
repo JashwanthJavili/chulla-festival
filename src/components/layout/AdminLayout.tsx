@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ClipboardList, Clock, House, LogOut, Settings, UserCheck } from 'lucide-react';
+import { ClipboardList, House, LogOut, UserCheck } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { EVENT_NAME, ROUTES } from '@/constants/appConstants';
 import { useAuth } from '@/features/admin/auth/AuthContext';
@@ -8,8 +8,6 @@ const NAV_ITEMS = [
   { to: ROUTES.dashboard, label: 'Home', icon: House },
   { to: ROUTES.registrations, label: 'Registrations', icon: ClipboardList },
   { to: ROUTES.attendance, label: 'Attendance', icon: UserCheck },
-  { to: ROUTES.slots, label: 'Slots', icon: Clock },
-  { to: ROUTES.settings, label: 'Settings', icon: Settings },
 ];
 
 /** The redirect is a convenience only. Real protection must come from Firebase Security Rules. */
@@ -51,14 +49,14 @@ export function AdminLayout() {
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-9"><Outlet /></main>
 
-      <nav aria-label="Admin" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Admin" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === ROUTES.dashboard}
             className={({ isActive }) =>
-              `flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold sm:text-sm ${isActive ? 'text-maroon' : 'text-muted'}`
+              `flex h-16 flex-col items-center justify-center gap-0.5 text-sm font-semibold ${isActive ? 'text-maroon' : 'text-muted'}`
             }
           >
             {({ isActive }) => (
