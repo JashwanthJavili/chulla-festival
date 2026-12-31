@@ -5,7 +5,7 @@ import { AppError } from '@/services/errors';
 import type { Registration } from '@/types/registration.types';
 import type { ShiftStatistics } from '@/types/shift.types';
 import { useRegistrationForm } from '../hooks/useRegistrationForm';
-import { createRegistration } from '../services/registrationService';
+import { createRegistration, newRegistrationId } from '../services/registrationService';
 import { RegistrationFields } from './RegistrationFields';
 import { SlotPicker } from './SlotPicker';
 
@@ -16,6 +16,8 @@ interface RegistrationFormProps {
 
 export function RegistrationForm({ shifts, onRegistered }: RegistrationFormProps) {
   const [chosen, setChosen] = useState<number | null>(null);
+  // Kept for as long as the form is open, so pressing Submit again after a lost connection is safe.
+  const [registrationId] = useState(newRegistrationId);
   // Filled slots disappear. The chosen one stays until submission, which then explains what happened.
   const visibleShifts = shifts.filter((shift) => shift.status === 'available' || shift.shiftNumber === chosen);
 
@@ -24,7 +26,7 @@ export function RegistrationForm({ shifts, onRegistered }: RegistrationFormProps
     validateExtra: () => (chosen === null ? { shiftNumber: 'Please select a slot.' } : {}),
     submit: async (input) => {
       try {
-        return await createRegistration(input, chosen!);
+        return await createRegistration(input, chosen!, registrationId);
       } catch (cause) {
         if (cause instanceof AppError && cause.code === 'shift_full') setChosen(null);
         throw cause;

@@ -7,6 +7,14 @@ export function normalizeContactNumber(value: string): string {
   return compact.replace(/^(?:\+91|91(?=\d{10}$)|0(?=\d{10}$))/, '');
 }
 
+/** For use while typing: digits only, at most 10. A +91 or 0 in front, typed or pasted, is dropped. */
+export function limitContactNumber(value: string): string {
+  const compact = value.replace(/[^\d+]/g, '');
+  // Still typing the country code; it disappears once complete.
+  if (/^\+9?$/.test(compact)) return compact;
+  return normalizeContactNumber(compact).replace(/\D/g, '').replace(/^0+/, '').slice(0, 10);
+}
+
 const collapse = (value: string) => value.trim().replace(/\s+/g, ' ');
 
 export function normalizeRegistrationInput(input: RegistrationInput): RegistrationInput {

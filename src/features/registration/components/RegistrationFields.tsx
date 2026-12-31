@@ -1,4 +1,5 @@
 import { FloatingInput } from '@/components/common/FloatingInput';
+import { limitContactNumber } from '@/utils/validationUtils';
 import type { useRegistrationForm } from '../hooks/useRegistrationForm';
 import { IngredientsInput } from './IngredientsInput';
 
@@ -23,11 +24,11 @@ export function RegistrationFields({ form }: { form: ReturnType<typeof useRegist
         label="Mobile number"
         required
         type="tel"
-        inputMode="tel"
+        inputMode="numeric"
         autoComplete="tel"
         placeholder="Enter your mobile number"
         value={values.contactNumber}
-        onChange={(event) => setField('contactNumber', event.target.value)}
+        onChange={(event) => setField('contactNumber', limitContactNumber(event.target.value))}
         onBlur={() => form.checkField('contactNumber')}
         error={errors.contactNumber}
       />

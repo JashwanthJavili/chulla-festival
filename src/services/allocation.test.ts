@@ -7,10 +7,12 @@ import {
   getRegistrationById,
   getRegistrations,
   getRegistrationStatus,
+  newRegistrationId,
   reassignRegistration,
   setAttendance,
   updateRegistration,
 } from '@/features/registration/services/registrationService';
+import { limitContactNumber } from '@/utils/validationUtils';
 import { getAllChullas, getChullaByNumber, getNextAvailableChulla } from './chullaService';
 import { setRegistrationOpen } from './configService';
 import { getDashboardStatistics } from './dashboardService';
@@ -80,13 +82,6 @@ describe('allocation', () => {
     await expectConsistent();
   });
 
-  it('never overfills one slot when 45 people choose it at once', async () => {
-    const results = await Promise.allSettled(Array.from({ length: 45 }, () => createRegistration(input(), 2)));
-    const numbers = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.chullaNumber] : []));
-    expect(numbers.toSorted((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 31));
-    await expectConsistent();
-  });
-
   it('releases a deleted Chulla and allots it next in that slot', async () => {
     const all = await registerMany(120);
     await deleteRegistration(all[9].id);
@@ -103,6 +98,85 @@ describe('allocation', () => {
     await setRegistrationOpen(true);
     await expect(createRegistration(input(), 9)).rejects.toThrow();
     expect((await createRegistration(input(), 1)).chullaNumber).toBe(1);
+  });
+});
+
+describe('many devotees submitting at the same moment', () => {
+  /** Everyone presses Submit together; returns the Chullas given and the reasons for refusal. */
+  async function rush(count: number, slotFor: (index: number) => number) {
+    const results = await Promise.allSettled(Array.from({ length: count }, (_, i) => createRegistration(input(`Devotee ${i + 1}`), slotFor(i))));
+    return {
+      given: results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.chullaNumber] : [])).sort((a, b) => a - b),
+      refused: results.flatMap((r) => (r.status === 'rejected' ? [r.reason.code as string] : [])),
+    };
+  }
+  const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+  it('60 choose one slot of 30: 30 get different Chullas, 30 are told it is full and can take another slot', async () => {
+    const first = await rush(60, () => 2);
+    expect(first.given).toEqual(numbers(31, 60));
+    expect(first.refused).toEqual(Array(30).fill('shift_full'));
+    await expectConsistent();
+    expect(await rush(30, () => 3)).toEqual({ given: numbers(61, 90), refused: [] });
+    await expectConsistent();
+  });
+
+  it('60 spread over the four slots: everyone gets a place', async () => {
+    const { given, refused } = await rush(60, (i) => (i % 4) + 1);
+    expect(new Set(given).size).toBe(60);
+    expect(refused).toEqual([]);
+    await expectConsistent();
+  });
+
+  it('60 want the last place: exactly one gets it', async () => {
+    await registerMany(29);
+    const { given, refused } = await rush(60, () => 1);
+    expect(given).toEqual([30]);
+    expect(refused).toHaveLength(59);
+    await expectConsistent();
+  });
+
+  it('300 come for 120 places: 120 are registered and the festival closes', async () => {
+    const { given, refused } = await rush(300, (i) => (i % 4) + 1);
+    expect(given).toEqual(numbers(1, 120));
+    expect(refused).toHaveLength(180);
+    expect(await getRegistrationStatus()).toMatchObject({ isOpen: false, closedReason: 'full' });
+    await expectConsistent();
+  });
+
+  it('registration is paused during the rush: later submissions are refused and earlier ones are kept', async () => {
+    const before = rush(20, () => 1);
+    const pause = setRegistrationOpen(false);
+    const after = rush(40, () => 1);
+    await pause;
+    const refused = [...(await before).refused, ...(await after).refused];
+    expect(refused.every((code) => code === 'registration_closed')).toBe(true);
+    expect((await before).given.length + (await after).given.length + refused.length).toBe(60);
+    await expect(createRegistration(input(), 1)).rejects.toMatchObject({ code: 'registration_closed' });
+    await expectConsistent();
+  });
+
+  it('the team edits, moves and deletes during the rush without mixing anything up', async () => {
+    const [a, b, c] = await registerMany(3);
+    await Promise.all([
+      rush(60, () => 1),
+      deleteRegistration(a.id),
+      reassignRegistration(b.id, 100),
+      setAttendance(c.id, true),
+      updateShift(1, { capacity: 40 }),
+    ]);
+    await expectConsistent();
+  });
+
+  it('one devotee submits again and again, or after losing the reply: one Chulla, shown each time', async () => {
+    const id = newRegistrationId();
+    const details = input();
+    const all = await Promise.all(Array.from({ length: 10 }, () => createRegistration(details, 1, id)));
+    expect(new Set(all.map((r) => r.chullaNumber))).toEqual(new Set([1]));
+    await rush(60, () => 1);
+    expect(await createRegistration(details, 1, id)).toMatchObject({ id, chullaNumber: 1 });
+    expect(await getRegistrations()).toHaveLength(30);
+    await expectConsistent();
   });
 });
 
@@ -323,6 +397,24 @@ describe('validation in the service layer', () => {
     }, 1);
     expect(saved).toMatchObject({ contactNumber: '9876543210', additionalIngredients: ['Cashews'] });
     expect((await createRegistration({ ...input(), contactNumber: '9198765432' }, 1)).contactNumber).toBe('9198765432');
+  });
+});
+
+describe('typing a mobile number', () => {
+  const type = (keys: string) => [...keys].reduce((box, key) => limitContactNumber(box + key), '');
+
+  it('stops at 10 digits and ignores anything else', () => {
+    expect(type('98765432109999')).toBe('9876543210');
+    expect(type('98a765-43 210')).toBe('9876543210');
+    expect(type('91987654321')).toBe('9198765432');
+  });
+
+  it('drops a country code or leading zero, typed or pasted', () => {
+    for (const text of ['+91 98765 43210', '+919876543210', '09876543210']) {
+      expect(type(text)).toBe('9876543210');
+      expect(limitContactNumber(text)).toBe('9876543210');
+    }
+    expect(limitContactNumber('919876543210')).toBe('9876543210');
   });
 });
 

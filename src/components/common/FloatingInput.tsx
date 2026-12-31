@@ -25,11 +25,22 @@ export function FloatingInput({ id, label, error, required, labelVisible = false
           aria-required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-note` : undefined}
-          className={`control peer min-h-13 text-ellipsis ${action ? actionPadding : ''}`}
+          className={`peer min-h-13 w-full rounded-[0.625rem] bg-white px-3.5 py-2 text-ellipsis outline-1 outline-transparent placeholder:text-[#8b776b] ${action ? actionPadding : ''}`}
         />
+        {/* The outline. Its hidden legend opens a gap in the line for the label, so the label needs no background. */}
+        <fieldset
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 -top-2.5 bottom-0 min-w-0 rounded-[0.625rem] border border-line-strong pl-[9px] transition-colors duration-250 peer-hover:border-gold peer-focus:border-maroon peer-aria-invalid:border-danger ${
+            labelVisible ? '' : 'peer-placeholder-shown:[&>legend]:max-w-0'
+          }`}
+        >
+          <legend className="invisible h-5 max-w-full overflow-hidden text-sm leading-5 font-semibold whitespace-nowrap transition-[max-width] duration-200 ease-out">
+            <span className="px-1.5">{label}</span>
+          </legend>
+        </fieldset>
         <label
           htmlFor={id}
-          className={`pointer-events-none absolute -top-2.5 left-2.5 rounded bg-[var(--field-surface,var(--color-surface))] px-1.5 text-sm leading-5 font-semibold text-maroon transition-opacity duration-300 ease-in-out peer-aria-invalid:text-danger ${
+          className={`pointer-events-none absolute -top-2.5 left-2.5 px-1.5 text-sm leading-5 font-semibold text-maroon transition-opacity duration-300 ease-in-out peer-aria-invalid:text-danger ${
             labelVisible ? '' : 'peer-placeholder-shown:opacity-0'
           }`}
         >

@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { ErrorState } from '@/components/common/EmptyState';
 import { LoadingPanel } from '@/components/common/LoadingSpinner';
 import { Ornament } from '@/components/common/Ornament';
@@ -9,10 +10,16 @@ import { IngredientCarousel } from '../components/IngredientCarousel';
 import { RegistrationClosed } from '../components/RegistrationClosed';
 import { RegistrationForm } from '../components/RegistrationForm';
 import { getRegistrationStatus } from '../services/registrationService';
+import { getMyRegistration, saveMyRegistration } from '../services/savedRegistration';
 
 export function RegistrationPage() {
   const navigate = useNavigate();
+  // Checked once, on opening, so a form being filled in another tab is never interrupted.
+  const [alreadyRegistered] = useState(() => getMyRegistration() !== null);
   const { data: status, error, reload } = useLiveData(getRegistrationStatus);
+
+  // Someone who has registered on this device sees their Chulla number until they choose to come back here.
+  if (alreadyRegistered) return <Navigate to={ROUTES.success} replace />;
 
   return (
     <>
@@ -26,7 +33,10 @@ export function RegistrationPage() {
             status.isOpen ? (
               <RegistrationForm
                 shifts={status.shifts}
-                onRegistered={(registration) => navigate(ROUTES.success, { state: { registration } })}
+                onRegistered={(registration) => {
+                  saveMyRegistration(registration);
+                  navigate(ROUTES.success, { replace: true });
+                }}
               />
             ) : (
               <RegistrationClosed status={status} />

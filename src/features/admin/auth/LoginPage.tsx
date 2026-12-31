@@ -56,7 +56,7 @@ export function LoginPage() {
       </div>
 
       <div className="flex items-start justify-center px-6 pt-3 pb-5 sm:pt-8 lg:items-center lg:px-10 lg:py-8">
-        <div className="w-full max-w-sm [--field-surface:var(--color-canvas)]">
+        <div className="w-full max-w-sm">
           <h1 className="text-3xl text-maroon sm:text-4xl">Admin Login</h1>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-5 sm:mt-7">

@@ -45,11 +45,16 @@ export async function getRegistrationStatus(): Promise<RegistrationStatus> {
   return { isOpen: closedReason === null, closedReason, totalChullas, availableChullas, shifts };
 }
 
-export async function createRegistration(input: RegistrationInput, shiftNumber: number): Promise<Registration> {
+/** One per opened form. Sending the same ID again can never book a second Chulla. */
+export const newRegistrationId = () => database.createId('registrations');
+
+export async function createRegistration(input: RegistrationInput, shiftNumber: number, id = newRegistrationId()): Promise<Registration> {
   const details = parseInput(input);
-  const id = database.createId('registrations');
 
   return database.runTransaction(async (transaction) => {
+    // Already saved, but the reply was lost on the way back: show the same Chulla again.
+    const saved = await transaction.get('registrations', id);
+    if (saved) return saved;
     await assertContactNumberFree(transaction, details.contactNumber, id);
     const allocation = await allocateChulla(transaction, id, shiftNumber);
     const now = database.now();
