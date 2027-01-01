@@ -1,4 +1,4 @@
-export const FESTIVAL_NAME = 'Govinda Yatra';
+export const FESTIVAL_NAME = 'Govinda Yatra’s';
 export const EVENT_NAME = 'Chulla Festival';
 
 export const REGISTRATIONS_PAGE_SIZE = 10;

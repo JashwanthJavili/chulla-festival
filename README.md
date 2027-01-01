@@ -1,4 +1,4 @@
-# Chulla Festival – Govinda Yatra
+# Govinda Yatra’s Chulla Festival
 
 Devotee registration, slot management and festival-day attendance. It starts with four slots of 30 Chullas; admins can add, change and remove slots. Built with React, TypeScript, Vite and Tailwind CSS, with Firestore, one server function and Firebase Authentication behind it.
 

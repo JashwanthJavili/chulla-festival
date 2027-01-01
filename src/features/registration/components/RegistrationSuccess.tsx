@@ -65,7 +65,7 @@ export function RegistrationSuccess({ registration, onBack }: RegistrationSucces
       <div className="mx-auto flex w-full max-w-md flex-col justify-center px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center sm:pb-10 lg:py-8">
         <CircleCheck size={36} strokeWidth={1.75} className="mx-auto shrink-0 text-success [@media(max-height:620px)]:hidden" aria-hidden />
         <h1 ref={heading} tabIndex={-1} className="mt-1 text-[clamp(1.45rem,7.2vw,1.75rem)] leading-tight text-maroon outline-none sm:text-4xl">Registration Successful!</h1>
-        <p className="mt-1 leading-snug text-balance text-muted">Your participation in the Chulla Festival has been successfully registered.</p>
+        <p className="mt-1 leading-snug text-balance text-muted">Your participation in Govinda Yatra’s Chulla Festival has been successfully registered.</p>
 
         <Ticket registration={registration} />
 

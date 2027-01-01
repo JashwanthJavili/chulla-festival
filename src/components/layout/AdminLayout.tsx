@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { ClipboardList, House, LogOut, UserCheck } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LoadingPanel } from '@/components/common/LoadingSpinner';
-import { EVENT_NAME, ROUTES } from '@/constants/appConstants';
+import { EVENT_NAME, FESTIVAL_NAME, ROUTES } from '@/constants/appConstants';
 import { useAuth } from '@/features/admin/auth/AuthContext';
 
 const NAV_ITEMS = [
@@ -27,7 +27,10 @@ export function AdminLayout() {
     <div className="min-h-dvh pb-20 lg:pb-0">
       <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex h-15 max-w-6xl items-center px-4 sm:px-6 lg:h-17">
-          <Link to={ROUTES.dashboard} className="font-display text-[1.375rem] whitespace-nowrap text-maroon lg:text-2xl">{EVENT_NAME}</Link>
+          <Link to={ROUTES.dashboard} className="font-display leading-tight whitespace-nowrap text-maroon">
+            <span className="block text-sm text-muted">{FESTIVAL_NAME}</span>
+            <span className="block text-[1.375rem] leading-tight lg:text-2xl lg:leading-tight">{EVENT_NAME}</span>
+          </Link>
           <nav aria-label="Admin" className="ml-10 hidden h-full gap-7 lg:flex">
             {NAV_ITEMS.map(({ to, label }) => (
               <NavLink

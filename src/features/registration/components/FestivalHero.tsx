@@ -35,7 +35,7 @@ export function FestivalHero({ isClosed }: { isClosed: boolean }) {
       <h1>
         <span className="flex items-center justify-center gap-4 text-xl tracking-[0.14em] text-[#fff3d6] [text-shadow:0_2px_8px_rgb(30_8_0/0.9)] sm:text-3xl">
           <span aria-hidden className="h-px w-8 bg-gold-light sm:w-16" />
-          Govinda Yatra
+          Govinda Yatra’s
           <span aria-hidden className="h-px w-8 bg-gold-light sm:w-16" />
         </span>
         <span className="flame-text mt-1 block text-[min(max(2.9rem,8.5vw),13.2vw,6.75rem)] leading-[1.15]">Chulla Festival</span>
