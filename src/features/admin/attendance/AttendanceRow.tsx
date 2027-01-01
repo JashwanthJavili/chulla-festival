@@ -19,7 +19,7 @@ export function AttendanceRow({ registration, showSlot, saving, onToggle }: Atte
       <div className="min-w-0 flex-1 sm:grid sm:grid-cols-2 sm:items-center sm:gap-4">
         <p className="truncate font-semibold">{registration.devoteeName}</p>
         <p className="truncate text-[0.95rem] text-muted">
-          {showSlot ? formatCompactTimeRange(registration.shiftTiming) : registration.contactNumber}
+          {showSlot ? formatCompactTimeRange(registration.slotTiming) : registration.contactNumber}
           {attendedAt && <span className="text-success"> · {formatTime(attendedAt)}</span>}
         </p>
       </div>

@@ -4,14 +4,14 @@ import { Alert } from '@/components/common/Alert';
 import { Button } from '@/components/common/Button';
 import { useToast } from '@/components/common/Toast';
 import { ROUTES } from '@/constants/appConstants';
-import type { getRegistrationStatus } from '@/features/registration/services/registrationService';
-import { setRegistrationOpen } from '@/services/configService';
-import { getErrorMessage } from '@/services/errors';
+import { getErrorMessage } from '@/domain/errors';
+import { setRegistrationOpen } from '@/services/festivalActions';
+import type { RegistrationStatus as Status } from '@/types/registration.types';
 
 interface RegistrationStatusProps {
   /** Whether the team has switched registration on, even if every slot is full. */
   switchedOn: boolean;
-  status: Awaited<ReturnType<typeof getRegistrationStatus>>;
+  status: Status;
 }
 
 export function RegistrationStatus({ switchedOn, status }: RegistrationStatusProps) {

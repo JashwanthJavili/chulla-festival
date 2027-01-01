@@ -5,14 +5,14 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { useToast } from '@/components/common/Toast';
-import { deleteShift } from '@/services/shiftService';
-import type { ShiftStatistics } from '@/types/shift.types';
+import { deleteSlot } from '@/services/festivalActions';
+import type { SlotStatistics } from '@/types/slot.types';
 import { formatTimeRange } from '@/utils/dateUtils';
 import { SlotDialog } from './SlotDialog';
 
-type Dialog = { action: 'add' } | { action: 'edit' | 'remove'; slot: ShiftStatistics };
+type Dialog = { action: 'add' } | { action: 'edit' | 'remove'; slot: SlotStatistics };
 
-export function SlotsSection({ slots }: { slots: ShiftStatistics[] }) {
+export function SlotsSection({ slots }: { slots: SlotStatistics[] }) {
   const showToast = useToast();
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const close = () => setDialog(null);
@@ -33,7 +33,7 @@ export function SlotsSection({ slots }: { slots: ShiftStatistics[] }) {
           {slots.map((slot) => {
             const time = formatTimeRange(slot);
             return (
-              <li key={slot.shiftId} className="card p-5">
+              <li key={slot.slotId} className="card p-5">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-display text-xl text-maroon">{time}</h3>
                   <div className="-mt-1.5 -mr-2 flex">
@@ -67,7 +67,7 @@ export function SlotsSection({ slots }: { slots: ShiftStatistics[] }) {
           cancelLabel="Keep"
           onClose={close}
           onConfirm={async () => {
-            await deleteShift(dialog.slot.shiftNumber);
+            await deleteSlot(dialog.slot.slotNumber);
             showToast('Slot removed.');
           }}
         >

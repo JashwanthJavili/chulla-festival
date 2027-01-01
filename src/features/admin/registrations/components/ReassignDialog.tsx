@@ -7,23 +7,17 @@ import { Field } from '@/components/common/Input';
 import { LoadingPanel } from '@/components/common/LoadingSpinner';
 import { Modal } from '@/components/common/Modal';
 import { useToast } from '@/components/common/Toast';
-import { reassignRegistration } from '@/features/registration/services/registrationService';
 import { useLiveData } from '@/hooks/useLiveData';
-import { getAvailableChullas } from '@/services/chullaService';
-import { getErrorMessage } from '@/services/errors';
-import { getAllShifts } from '@/services/shiftService';
+import { getErrorMessage } from '@/domain/errors';
+import { moveRegistration } from '@/services/festivalActions';
+import { getFreeChullas } from '@/services/festivalData';
 import type { Registration } from '@/types/registration.types';
 import { padChullaNumber } from '@/utils/chullaUtils';
 import { formatTimeRange } from '@/utils/dateUtils';
 
-const loadOptions = async () => {
-  const [chullas, shifts] = await Promise.all([getAvailableChullas(), getAllShifts()]);
-  return { chullas, shifts };
-};
-
 export function ReassignDialog({ registration, onClose }: { registration: Registration; onClose: () => void }) {
   const showToast = useToast();
-  const { data: options, error: loadError, reload } = useLiveData(loadOptions);
+  const { data: options, error: loadError, reload } = useLiveData(getFreeChullas);
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,8 +26,8 @@ export function ReassignDialog({ registration, onClose }: { registration: Regist
     setBusy(true);
     setError(null);
     try {
-      const updated = await reassignRegistration(registration.id, Number(selected));
-      showToast(`${updated.devoteeName} moved to Chulla ${updated.chullaCode}.`);
+      await moveRegistration(registration.id, Number(selected));
+      showToast(`${registration.devoteeName} moved to Chulla ${padChullaNumber(Number(selected))}.`);
       onClose();
     } catch (cause) {
       setError(getErrorMessage(cause));
@@ -56,11 +50,11 @@ export function ReassignDialog({ registration, onClose }: { registration: Regist
       <div className="space-y-5">
         <p>
           <b>{registration.devoteeName}</b> currently has Chulla <b>{padChullaNumber(registration.chullaNumber)}</b> at{' '}
-          {formatTimeRange(registration.shiftTiming)}. That Chulla becomes free after the move.
+          {formatTimeRange(registration.slotTiming)}. That Chulla becomes free after the move.
         </p>
         {!options ? (
           loadError ? <ErrorState message={loadError} onRetry={reload} /> : <LoadingPanel />
-        ) : options.chullas.length === 0 ? (
+        ) : options.every(({ numbers }) => numbers.length === 0) ? (
           <Alert>All Chullas are registered, so there is nowhere to move this devotee.</Alert>
         ) : (
           <Field id="new-chulla" label="New Chulla" required>
@@ -69,10 +63,8 @@ export function ReassignDialog({ registration, onClose }: { registration: Regist
               placeholder="Choose an available Chulla"
               value={selected}
               onChange={setSelected}
-              options={options.shifts.flatMap((shift) =>
-                options.chullas
-                  .filter((chulla) => chulla.shiftNumber === shift.shiftNumber)
-                  .map(({ chullaNumber }) => ({ value: String(chullaNumber), label: padChullaNumber(chullaNumber), group: formatTimeRange(shift) })),
+              options={options.flatMap(({ slot, numbers }) =>
+                numbers.map((number) => ({ value: String(number), label: padChullaNumber(number), group: formatTimeRange(slot) })),
               )}
             />
           </Field>

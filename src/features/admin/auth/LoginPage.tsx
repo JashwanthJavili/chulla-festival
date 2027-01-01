@@ -6,8 +6,7 @@ import { Alert } from '@/components/common/Alert';
 import { Button } from '@/components/common/Button';
 import { FloatingInput } from '@/components/common/FloatingInput';
 import { EVENT_NAME, FESTIVAL_NAME, ROUTES } from '@/constants/appConstants';
-import { DEMO_CREDENTIALS } from '@/services/authService';
-import { getErrorMessage } from '@/services/errors';
+import { getErrorMessage } from '@/domain/errors';
 import { useAuth } from './AuthContext';
 
 export function LoginPage() {
@@ -100,7 +99,6 @@ export function LoginPage() {
               <ArrowLeft size={16} aria-hidden />
               Registration page
             </Link>
-            <span className="text-muted">Test login: {DEMO_CREDENTIALS.email} / {DEMO_CREDENTIALS.password}</span>
           </div>
         </div>
       </div>

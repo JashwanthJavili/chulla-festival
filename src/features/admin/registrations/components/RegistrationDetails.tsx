@@ -16,7 +16,7 @@ export function RegistrationDetails({ registration }: { registration: Registrati
     <>
       <div className="mb-4 flex items-center gap-5 rounded-xl bg-cream p-4">
         <span className="font-display text-5xl leading-none text-maroon">{padChullaNumber(registration.chullaNumber)}</span>
-        <span className="text-lg font-semibold">{formatTimeRange(registration.shiftTiming)}</span>
+        <span className="text-lg font-semibold">{formatTimeRange(registration.slotTiming)}</span>
       </div>
       <dl className="divide-y divide-line">
         {rows.map(([label, value]) => (

@@ -1,42 +1,61 @@
 # Chulla Festival – Govinda Yatra
 
-Devotee registration, slot management and festival-day attendance. It starts with four slots of 30 Chullas; admins can add, change and remove slots. In the code a slot is called a "shift". Built with React, TypeScript, Vite and Tailwind CSS. It currently runs on mock data stored in the browser.
+Devotee registration, slot management and festival-day attendance. It starts with four slots of 30 Chullas; admins can add, change and remove slots. Built with React, TypeScript, Vite and Tailwind CSS, with Firestore, one server function and Firebase Authentication behind it.
 
 ## Run it
 
 ```sh
 npm install
-npm run dev      # development server
-npm test         # allocation and data-consistency tests
-npm run build    # type check and production build
+npm --prefix functions install
+npm run dev             # development server; uses the live database
+npm test                # booking rules, in memory
+npm run test:database   # server function and security rules on a local Firestore (needs Java)
+npm run build           # type check and production build
 ```
 
 - Registration page: `/`
-- Admin: `/admin`, using the development login shown on the sign-in page
+- Admin: `/admin`
+
+## Where the data is
+
+Firebase project `forseva-21d12`, Firestore database `govinda-yatra`:
+
+```text
+Puri Yatra 2027                     one collection per yatra
+└── Chulla Festival                 one document per event: open or paused, next numbers
+    ├── slots/slot_1 …              time, capacity, its Chulla numbers, how many are registered
+    ├── registrations/{id} …        devotee, mobile number, prasadam, slot, Chulla, attendance
+    └── admins/{user UID}           who may use the admin pages
+```
+
+Nothing is stored twice. The names are set in `src/constants/databasePath.ts`. For the next yatra, change `YATRA` there, publish the server and the site, and set the new festival up; earlier years stay as they are. Other events can sit beside `Chulla Festival`.
 
 ## How it fits together
 
 ```text
-pages and components → services → repositories → Database interface → mock database
+reading:  pages → services/festivalData.ts → Firestore (live)
+changing: pages → services/festivalActions.ts → server function → domain → Firestore
 ```
 
 | Folder | Contents |
 |---|---|
-| `src/features` | Registration and admin pages with their components |
-| `src/components` | Shared UI and layouts |
-| `src/services` | Business rules, repositories, mock login |
-| `src/services/database` | `Database` interface and its mock implementation |
-| `src/data` | Sample data in the Firestore document structure |
+| `src/features`, `src/components` | Pages and shared UI |
+| `src/domain` | Booking rules, used by the server function, the pages and the tests |
+| `src/services` | Live data, requests to the server, sign-in |
+| `functions` | The server function `chullaFestival` |
+| `firestore.rules` | Who may read what. Browsers can never write. |
+| `tests` | Booking rules; `tests/emulator` runs against a local Firestore |
 
-All allocation rules live in `src/services/allocationService.ts`. Every change to a registration, its Chulla, the shift count and the free list, including capacity checks, happens in one transaction.
+Every change is one Firestore transaction. Which Chullas are taken is worked out from the registrations themselves inside that transaction, so two devotees can never get the same Chulla. The function runs as a single instance and handles submissions in turn, so a crowd pressing Submit together does not collide. Each opened form has its own ID, so sending it again after a lost connection returns the same Chulla.
 
-`systemState/allocation` holds the free Chulla numbers of each slot, in order. Firestore client transactions can read documents by ID but cannot run queries, so this one document is what makes "lowest available in the chosen slot" safe under simultaneous registrations.
+Chulla numbers are unique across the festival. A new or enlarged slot gets unused numbers. A slot's time is fixed once somebody has registered for it, and a slot with registrations cannot be removed.
 
-Chulla numbers are unique across the festival. A new or enlarged slot gets the next unused numbers. A slot's time is fixed once somebody has registered for it, and a slot with registrations cannot be removed.
+## Adding an admin
 
-`registrations/{id}.attendedAt` is set when a volunteer marks a devotee as arrived. Until Firebase is connected, data lives in one browser, so attendance marked on one phone does not appear on another.
+1. Firebase console → Authentication → Users → Add user. Copy the new User UID.
+2. Firestore → database `govinda-yatra` → `Puri Yatra 2027` → `Chulla Festival` → collection `admins` → Add document. Use the User UID as the document ID and add a field such as `name`.
 
-`contactNumbers/{number}` records which registration holds each mobile number, so a number can be registered only once, even with simultaneous submissions.
+To remove an admin, delete that document. An account alone gives no access, because other sites share this Firebase project.
 
 ## Hosting
 
@@ -48,12 +67,10 @@ npm run deploy
 
 This builds the site and uploads `dist` to this one site only. Other sites in the same project are not affected. Do not run a plain `firebase deploy`.
 
-The Firebase app is initialised in `src/services/firebase.ts`. The database is not connected yet, so each registration stays in the browser it was made in and does not reach the team.
+The server function and the database rules are published separately:
 
-## Moving to Firebase
+```sh
+npm run deploy:server
+```
 
-1. Implement the `Database` interface (`src/services/database/database.types.ts`) with Firestore, converting Timestamps to `Date` and writing `serverTimestamp()` for `createdAt`, `updatedAt` and `attendedAt`. Export it from `src/services/database/index.ts`.
-2. Seed `shifts`, `chullas`, `contactNumbers`, `appConfig/festival_config` and `systemState/allocation`. `createSnapshot(0)` in `src/data/mockSnapshot.ts` produces them.
-3. Implement `AuthService` (`src/services/authService.ts`) with Firebase Authentication.
-4. Remove `demoDataService.ts`, the test data card in Settings, and the login hint.
-5. Protect the data. The admin route check in the browser is not security. Only admins may read `registrations` and `chullas`. The safest option for public registration is to run `createRegistration` in a Cloud Function, because rules that let the public update the free list directly are hard to make tamper-proof.
+The function must allow public access, because devotees do not sign in. Only a project Owner can set this: Google Cloud console → Cloud Run → `chullafestival` → Security → Allow public access.

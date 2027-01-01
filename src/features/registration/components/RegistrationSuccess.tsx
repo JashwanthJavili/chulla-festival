@@ -2,19 +2,19 @@ import { useEffect, useRef } from 'react';
 import { CircleCheck } from 'lucide-react';
 import krishnaPrasadam from '@/assets/images/paintings/krishna-prasadam.webp';
 import { Button } from '@/components/common/Button';
+import type { Ticket as TicketDetails } from '@/types/registration.types';
 import { padChullaNumber } from '@/utils/chullaUtils';
 import { formatTimeRange } from '@/utils/dateUtils';
-import type { SavedRegistration } from '../services/savedRegistration';
 
 interface RegistrationSuccessProps {
-  registration: SavedRegistration;
+  registration: TicketDetails;
   onBack: () => void;
 }
 
 const NOTCH = 'absolute top-1/2 size-5 -translate-y-1/2 rounded-full border border-gold/60 bg-canvas';
 
 /** Looks like a paper ticket: the devotee, a tear line, then the number and time to remember. */
-const Ticket = ({ registration }: { registration: SavedRegistration }) => (
+const Ticket = ({ registration }: { registration: TicketDetails }) => (
   <div className="mt-3 rounded-2xl border border-gold/60 bg-surface sm:mt-6">
     <dl>
       <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-0.5 px-5 pt-3.5 pb-1.5 text-left sm:gap-y-1.5 sm:px-7 sm:pt-5 sm:pb-3">
@@ -35,7 +35,7 @@ const Ticket = ({ registration }: { registration: SavedRegistration }) => (
         </div>
         <div>
           <dt className="text-sm text-muted">Your selected slot</dt>
-          <dd className="text-[1.0625rem] leading-10 font-bold whitespace-nowrap text-maroon sm:text-xl sm:leading-12">{formatTimeRange(registration.shiftTiming)}</dd>
+          <dd className="text-[1.0625rem] leading-10 font-bold whitespace-nowrap text-maroon sm:text-xl sm:leading-12">{formatTimeRange(registration.slotTiming)}</dd>
         </div>
       </div>
     </dl>

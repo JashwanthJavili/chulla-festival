@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { getErrorMessage } from '@/services/errors';
+import { getErrorMessage } from '@/domain/errors';
 import { Alert } from './Alert';
 import { Button } from './Button';
 import { Modal } from './Modal';

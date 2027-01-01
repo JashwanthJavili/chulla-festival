@@ -1,23 +1,23 @@
 import { CircleAlert } from 'lucide-react';
-import type { ShiftStatistics } from '@/types/shift.types';
+import type { SlotStatistics } from '@/types/slot.types';
 import { formatCompactTimeRange } from '@/utils/dateUtils';
 
 interface SlotPickerProps {
   id: string;
-  shifts: ShiftStatistics[];
+  slots: SlotStatistics[];
   value: number | null;
-  onChange: (shiftNumber: number) => void;
+  onChange: (slotNumber: number) => void;
   error?: string;
 }
 
-export function SlotPicker({ id, shifts, value, onChange, error }: SlotPickerProps) {
+export function SlotPicker({ id, slots, value, onChange, error }: SlotPickerProps) {
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
       <legend className="mb-2.5 font-semibold">Select your slot</legend>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-x-5 sm:gap-y-3">
-        {shifts.map((shift, index) => (
+        {slots.map((slot, index) => (
           <label
-            key={shift.shiftId}
+            key={slot.slotId}
             className={`relative grid min-h-13 cursor-pointer place-items-center rounded-[0.625rem] border bg-white px-1 text-center text-[0.9rem] sm:text-base font-semibold whitespace-nowrap transition duration-200 hover:border-maroon has-checked:border-maroon has-checked:bg-[#fbf0ea] has-checked:text-maroon has-checked:shadow-[0_0_0_0.5px_var(--color-maroon)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold ${
               error ? 'border-danger' : 'border-line-strong'
             }`}
@@ -26,12 +26,12 @@ export function SlotPicker({ id, shifts, value, onChange, error }: SlotPickerPro
               type="radio"
               id={index === 0 ? id : undefined}
               name={id}
-              value={shift.shiftNumber}
-              checked={value === shift.shiftNumber}
-              onChange={() => onChange(shift.shiftNumber)}
+              value={slot.slotNumber}
+              checked={value === slot.slotNumber}
+              onChange={() => onChange(slot.slotNumber)}
               className="sr-only"
             />
-            {formatCompactTimeRange(shift)}
+            {formatCompactTimeRange(slot)}
           </label>
         ))}
       </div>

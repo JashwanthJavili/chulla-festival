@@ -65,7 +65,7 @@ export const RegistrationTable = ({ registrations, sort, onSort, onAction }: Reg
               <td className="max-w-36 truncate px-2.5 text-muted" title={registration.additionalIngredients.join(', ')}>
                 {registration.additionalIngredients.join(', ') || 'None'}
               </td>
-              <td className="px-2.5 whitespace-nowrap">{formatTimeRange(registration.shiftTiming)}</td>
+              <td className="px-2.5 whitespace-nowrap">{formatTimeRange(registration.slotTiming)}</td>
               <td className="px-2.5 whitespace-nowrap">{formatDate(registration.createdAt)}</td>
               <td className="sticky right-0 border-l border-line bg-surface px-1"><RegistrationActions registration={registration} onAction={onAction} /></td>
             </tr>
@@ -83,7 +83,7 @@ export const RegistrationTable = ({ registrations, sort, onSort, onAction }: Reg
               <p className="font-bold wrap-anywhere">{registration.devoteeName}</p>
               <p className="wrap-anywhere">{registration.prasadamItem}</p>
               <p className="text-muted">{registration.contactNumber}</p>
-              <p className="text-muted">{formatTimeRange(registration.shiftTiming)}</p>
+              <p className="text-muted">{formatTimeRange(registration.slotTiming)}</p>
             </div>
           </div>
           <div className="mt-1.5 flex justify-end"><RegistrationActions registration={registration} onAction={onAction} /></div>

@@ -1,45 +1,39 @@
-import type { ShiftStatistics } from './shift.types';
+import type { SlotStatistics, SlotTiming } from './slot.types';
 
-/** `registrations/{autoId}` */
-export interface Registration {
-  id: string;
+/** `registrations/{id}`. The slot's time is not repeated here; it is read from the slot. */
+export interface RegistrationRecord {
   devoteeName: string;
+  /** Ten digits. No two registrations share one. */
   contactNumber: string;
   prasadamItem: string;
   additionalIngredients: string[];
+  slotNumber: number;
   chullaNumber: number;
-  chullaCode: string;
-  shiftId: string;
-  shiftNumber: number;
-  shiftTiming: { startTime: string; endTime: string };
-  status: 'active';
-  /** When a volunteer marked the devotee as arrived; null until then. */
+  /** When a volunteer marked the devotee as arrived. */
   attendedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
-/**
- * `contactNumbers/{number}`: which registration holds a mobile number. Looked up by ID
- * inside the transaction, so one number can never be registered twice.
- */
-export interface ContactNumberClaim {
-  registrationId: string;
+export interface Registration extends RegistrationRecord {
+  id: string;
+  slotTiming: SlotTiming;
 }
 
-/** The only fields a person can type. Allocation fields are never accepted as input. */
+/** What the devotee sees after registering. Never includes the mobile number. */
+export type Ticket = Pick<Registration, 'id' | 'devoteeName' | 'prasadamItem' | 'chullaNumber' | 'slotTiming'>;
+
+/** The only fields a person can type. Slot and Chulla are never accepted as part of these. */
 export type RegistrationInput = Pick<
   Registration,
   'devoteeName' | 'contactNumber' | 'prasadamItem' | 'additionalIngredients'
 >;
 
-export type RegistrationErrors = Partial<Record<keyof RegistrationInput | 'shiftNumber', string>>;
+export type RegistrationErrors = Partial<Record<keyof RegistrationInput | 'slotNumber', string>>;
 
 /** What the public page may know: availability only, no devotee details. */
 export interface RegistrationStatus {
   isOpen: boolean;
   closedReason: 'full' | 'closed_by_admin' | null;
-  totalChullas: number;
-  availableChullas: number;
-  shifts: ShiftStatistics[];
+  slots: SlotStatistics[];
 }

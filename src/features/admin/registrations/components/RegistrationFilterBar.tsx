@@ -1,17 +1,17 @@
 import { Search } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { Dropdown } from '@/components/common/Dropdown';
-import type { ShiftStatistics } from '@/types/shift.types';
+import type { SlotStatistics } from '@/types/slot.types';
 import { formatCompactTimeRange } from '@/utils/dateUtils';
 import { hasFilters, NO_FILTERS, type RegistrationFilters } from '../registrationFilters';
 
 interface RegistrationFilterBarProps {
-  shifts: ShiftStatistics[];
+  slots: SlotStatistics[];
   filters: RegistrationFilters;
   onChange: (filters: RegistrationFilters) => void;
 }
 
-export const RegistrationFilterBar = ({ shifts, filters, onChange }: RegistrationFilterBarProps) => (
+export const RegistrationFilterBar = ({ slots, filters, onChange }: RegistrationFilterBarProps) => (
   <div role="search" className="flex flex-wrap gap-3 border-b border-line p-4">
     <div className="relative min-w-60 flex-1">
       <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" aria-hidden />
@@ -27,9 +27,9 @@ export const RegistrationFilterBar = ({ shifts, filters, onChange }: Registratio
     <Dropdown
       className="min-w-36 flex-1 sm:w-52 sm:flex-none"
       label="Filter by slot"
-      value={filters.shiftNumber}
-      onChange={(shiftNumber) => onChange({ ...filters, shiftNumber })}
-      options={[{ value: '', label: 'All slots' }, ...shifts.map((shift) => ({ value: String(shift.shiftNumber), label: formatCompactTimeRange(shift) }))]}
+      value={filters.slotNumber}
+      onChange={(slotNumber) => onChange({ ...filters, slotNumber })}
+      options={[{ value: '', label: 'All slots' }, ...slots.map((slot) => ({ value: String(slot.slotNumber), label: formatCompactTimeRange(slot) }))]}
     />
     <input
       className="control w-32! flex-1 sm:flex-none"

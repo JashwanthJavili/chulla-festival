@@ -9,10 +9,11 @@ import { Modal } from '@/components/common/Modal';
 import { useToast } from '@/components/common/Toast';
 import { AdminHeader } from '@/components/layout/AdminHeader';
 import { REGISTRATIONS_PAGE_SIZE } from '@/constants/appConstants';
-import { deleteRegistration, getRegistrations } from '@/features/registration/services/registrationService';
 import { useLiveData } from '@/hooks/useLiveData';
-import { getShiftAvailability } from '@/services/shiftService';
+import { deleteRegistration } from '@/services/festivalActions';
+import { getRegistrationList } from '@/services/festivalData';
 import type { Registration } from '@/types/registration.types';
+import { padChullaNumber } from '@/utils/chullaUtils';
 import { exportRegistrationsToExcel } from '@/utils/exportUtils';
 import { EditRegistrationDialog } from './components/EditRegistrationDialog';
 import { Pagination } from './components/Pagination';
@@ -23,14 +24,9 @@ import { RegistrationFilterBar } from './components/RegistrationFilterBar';
 import { RegistrationTable } from './components/RegistrationTable';
 import { filterAndSort, hasFilters, NO_FILTERS, type SortKey, type SortState } from './registrationFilters';
 
-const loadRegistrations = async () => {
-  const [registrations, shifts] = await Promise.all([getRegistrations(), getShiftAvailability()]);
-  return { registrations, shifts };
-};
-
 export function RegistrationsPage() {
   const showToast = useToast();
-  const { data: loaded, error, reload } = useLiveData(loadRegistrations);
+  const { data: loaded, error, reload } = useLiveData(getRegistrationList);
   const data = loaded?.registrations;
   const [filters, setFilters] = useState(NO_FILTERS);
   const [sort, setSort] = useState<SortState>({ key: 'chullaNumber', direction: 'asc' });
@@ -83,7 +79,7 @@ export function RegistrationsPage() {
           <EmptyState title="No registrations yet">Devotees will appear here as soon as they register.</EmptyState>
         ) : (
           <>
-            <RegistrationFilterBar shifts={loaded.shifts} filters={filters} onChange={(next) => { setFilters(next); setPage(1); }} />
+            <RegistrationFilterBar slots={loaded.slots} filters={filters} onChange={(next) => { setFilters(next); setPage(1); }} />
             {rows.length === 0 ? (
               <EmptyState title="No matching registrations" action={<Button variant="secondary" onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}>
                 Try a different name, number or slot.
@@ -111,11 +107,11 @@ export function RegistrationsPage() {
           onClose={closeDialog}
           onConfirm={async () => {
             await deleteRegistration(dialog.registration.id);
-            showToast(`Chulla ${dialog.registration.chullaCode} is available again.`);
+            showToast(`Chulla ${padChullaNumber(dialog.registration.chullaNumber)} is available again.`);
           }}
         >
           <p>
-            <b>{dialog.registration.devoteeName}</b> will be removed and Chulla <b>{dialog.registration.chullaCode}</b> will
+            <b>{dialog.registration.devoteeName}</b> will be removed and Chulla <b>{padChullaNumber(dialog.registration.chullaNumber)}</b> will
             become available for the next devotee. This cannot be undone.
           </p>
         </ConfirmDialog>

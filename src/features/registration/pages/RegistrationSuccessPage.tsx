@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/appConstants';
 import { useLiveData } from '@/hooks/useLiveData';
+import { getTicket } from '@/services/festivalData';
 import { RegistrationSuccess } from '../components/RegistrationSuccess';
-import { getRegistrationById } from '../services/registrationService';
 import { forgetMyRegistration, getMyRegistration, saveMyRegistration } from '../services/savedRegistration';
 
 export function RegistrationSuccessPage() {
@@ -11,7 +11,7 @@ export function RegistrationSuccessPage() {
   const [saved] = useState(getMyRegistration);
   const id = saved?.id;
   // Shows the saved details at once, then follows any change the team makes, such as a new Chulla.
-  const loadLatest = useCallback(async () => ({ registration: id ? await getRegistrationById(id) : null }), [id]);
+  const loadLatest = useCallback(async () => ({ registration: id ? await getTicket(id) : null }), [id]);
   const { data } = useLiveData(loadLatest);
   const latest = data?.registration;
   const removed = Boolean(data && !latest);

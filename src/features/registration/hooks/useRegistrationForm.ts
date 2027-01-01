@@ -1,23 +1,23 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { AppError, getErrorMessage } from '@/services/errors';
-import type { Registration, RegistrationErrors, RegistrationInput } from '@/types/registration.types';
+import { AppError, getErrorMessage } from '@/domain/errors';
+import type { RegistrationErrors, RegistrationInput } from '@/types/registration.types';
 import { normalizeRegistrationInput, validateRegistrationInput } from '@/utils/validationUtils';
 import { splitIngredients } from '../components/IngredientsInput';
 
 const EMPTY: RegistrationInput = { devoteeName: '', contactNumber: '', prasadamItem: '', additionalIngredients: [] };
-const FIELD_ORDER = ['devoteeName', 'contactNumber', 'prasadamItem', 'additionalIngredients', 'shiftNumber'] as const;
+const FIELD_ORDER = ['devoteeName', 'contactNumber', 'prasadamItem', 'additionalIngredients', 'slotNumber'] as const;
 
-interface Options {
+interface Options<T> {
   idPrefix: string;
   initialValues?: RegistrationInput;
   /** Checks for fields the caller manages itself. */
   validateExtra?: () => RegistrationErrors;
-  submit: (input: RegistrationInput) => Promise<Registration>;
-  onSuccess: (registration: Registration) => void;
+  submit: (input: RegistrationInput) => Promise<T>;
+  onSuccess: (result: T) => void;
 }
 
 /** State, validation and submission shared by the public form and the admin edit form. */
-export function useRegistrationForm({ idPrefix, initialValues = EMPTY, validateExtra, submit, onSuccess }: Options) {
+export function useRegistrationForm<T>({ idPrefix, initialValues = EMPTY, validateExtra, submit, onSuccess }: Options<T>) {
   const [values, setValues] = useState(initialValues);
   const [ingredientDraft, setIngredientDraft] = useState('');
   const [errors, setErrors] = useState<RegistrationErrors>({});

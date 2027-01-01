@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Covers only the `govinda-yatra` database. Nothing can be written from a browser:
+// every change goes through the server function, which checks it first.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{yatra}/{event} {
+      function isAdmin() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/$(yatra)/$(event)/admins/$(request.auth.uid));
+      }
+
+      // Whether registration is open. No personal details.
+      allow get: if true;
+
+      match /slots/{slot} {
+        allow read: if true;
+      }
+
+      // Only admins can list devotees. A single registration can be opened by whoever holds its
+      // long random ID, which only the devotee's own device receives.
+      match /registrations/{id} {
+        allow get: if true;
+        allow list: if isAdmin();
+      }
+
+      // Lets the site tell whether the person who signed in is an admin.
+      match /admins/{uid} {
+        allow get: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}

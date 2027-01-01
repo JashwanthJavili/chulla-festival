@@ -5,5 +5,5 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': '/src' } },
-  test: { environment: 'node' },
+  test: { environment: 'node', include: ['tests/*.test.ts'] },
 });

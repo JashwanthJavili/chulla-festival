@@ -5,11 +5,11 @@ import { LoadingPanel } from '@/components/common/LoadingSpinner';
 import { Ornament } from '@/components/common/Ornament';
 import { ROUTES } from '@/constants/appConstants';
 import { useLiveData } from '@/hooks/useLiveData';
+import { getRegistrationStatus } from '@/services/festivalData';
 import { FestivalHero } from '../components/FestivalHero';
 import { IngredientCarousel } from '../components/IngredientCarousel';
 import { RegistrationClosed } from '../components/RegistrationClosed';
 import { RegistrationForm } from '../components/RegistrationForm';
-import { getRegistrationStatus } from '../services/registrationService';
 import { getMyRegistration, saveMyRegistration } from '../services/savedRegistration';
 
 export function RegistrationPage() {
@@ -32,7 +32,7 @@ export function RegistrationPage() {
           {status ? (
             status.isOpen ? (
               <RegistrationForm
-                shifts={status.shifts}
+                slots={status.slots}
                 onRegistered={(registration) => {
                   saveMyRegistration(registration);
                   navigate(ROUTES.success, { replace: true });

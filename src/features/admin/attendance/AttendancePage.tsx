@@ -1,50 +1,54 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Alert } from '@/components/common/Alert';
 import { EmptyState, ErrorState } from '@/components/common/EmptyState';
 import { Figures } from '@/components/common/Figures';
 import { LoadingPanel } from '@/components/common/LoadingSpinner';
 import { AdminHeader } from '@/components/layout/AdminHeader';
-import { getRegistrations, setAttendance } from '@/features/registration/services/registrationService';
 import { useLiveData } from '@/hooks/useLiveData';
-import { getErrorMessage } from '@/services/errors';
-import { getShiftAvailability } from '@/services/shiftService';
+import { getErrorMessage } from '@/domain/errors';
+import { setAttendance } from '@/services/festivalActions';
+import { getRegistrationList } from '@/services/festivalData';
 import type { Registration } from '@/types/registration.types';
-import type { ShiftStatistics } from '@/types/shift.types';
+import type { SlotStatistics } from '@/types/slot.types';
 import { formatCompactTimeRange } from '@/utils/dateUtils';
 import { filterAndSort, NO_FILTERS } from '../registrations/registrationFilters';
 import { AttendanceRow } from './AttendanceRow';
 
-const loadAttendance = async () => {
-  const [shifts, registrations] = await Promise.all([getShiftAvailability(), getRegistrations()]);
-  return { shifts, registrations };
-};
-
 /** The slot running now, or the first one. */
-function currentShift(shifts: ShiftStatistics[]) {
+function currentSlot(slots: SlotStatistics[]) {
   const now = new Date();
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return shifts.find((shift) => shift.startTime <= time && time < shift.endTime) ?? shifts[0];
+  return slots.find((slot) => slot.startTime <= time && time < slot.endTime) ?? slots[0];
 }
 
 export function AttendancePage() {
-  const { data, error, reload } = useLiveData(loadAttendance);
+  const { data, error, reload } = useLiveData(getRegistrationList);
   const [chosen, setChosen] = useState<number | null>(null);
   const [search, setSearch] = useState('');
   const [waitingOnly, setWaitingOnly] = useState(false);
-  const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
+  /** Ticks on their way to the database: registration ID → whether the devotee came. */
+  const [saving, setSaving] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  async function toggle(registration: Registration) {
-    setSaving((current) => new Set(current).add(registration.id));
+  // A tick is finished once it shows in the data, which arrives just after the server has replied.
+  useEffect(() => {
+    setSaving((current) => {
+      const unfinished = [...current].filter(([id, came]) =>
+        data?.registrations.some((registration) => registration.id === id && Boolean(registration.attendedAt) !== came));
+      return unfinished.length === current.size ? current : new Map(unfinished);
+    });
+  }, [data]);
+
+  async function toggle({ id, attendedAt }: Registration) {
+    const came = !attendedAt;
+    setSaving((current) => new Map(current).set(id, came));
     setSaveError(null);
     try {
-      await setAttendance(registration.id, !registration.attendedAt);
-      await reload();
+      await setAttendance(id, came);
     } catch (cause) {
       setSaveError(getErrorMessage(cause));
-    } finally {
-      setSaving((current) => new Set([...current].filter((id) => id !== registration.id)));
+      setSaving((current) => new Map([...current].filter(([other]) => other !== id)));
     }
   }
 
@@ -56,8 +60,8 @@ export function AttendancePage() {
       </>
     );
 
-  const shift = data.shifts.find((item) => item.shiftNumber === chosen) ?? currentShift(data.shifts);
-  if (!shift)
+  const slot = data.slots.find((item) => item.slotNumber === chosen) ?? currentSlot(data.slots);
+  if (!slot)
     return (
       <>
         <AdminHeader title="Attendance" />
@@ -65,24 +69,24 @@ export function AttendancePage() {
       </>
     );
 
-  const inShift = data.registrations.filter((registration) => registration.shiftNumber === shift.shiftNumber);
-  const came = inShift.filter((registration) => registration.attendedAt).length;
+  const inSlot = data.registrations.filter((registration) => registration.slotNumber === slot.slotNumber);
+  const came = inSlot.filter((registration) => registration.attendedAt).length;
   const searching = search.trim() !== '';
   // A search looks through every slot, so volunteers need not know which one the devotee booked.
-  const list = filterAndSort(searching ? data.registrations : inShift, { ...NO_FILTERS, search }, { key: 'chullaNumber', direction: 'asc' })
+  const list = filterAndSort(searching ? data.registrations : inSlot, { ...NO_FILTERS, search }, { key: 'chullaNumber', direction: 'asc' })
     .filter((registration) => searching || !waitingOnly || !registration.attendedAt || saving.has(registration.id));
 
   return (
     <>
       <AdminHeader title="Attendance" />
       <div role="group" aria-label="Slot" className="mb-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
-        {data.shifts.map((item) => (
+        {data.slots.map((item) => (
           <button
-            key={item.shiftId}
+            key={item.slotId}
             type="button"
-            aria-pressed={item.shiftNumber === shift.shiftNumber}
+            aria-pressed={item.slotNumber === slot.slotNumber}
             onClick={() => {
-              setChosen(item.shiftNumber);
+              setChosen(item.slotNumber);
               setSearch('');
             }}
             className="min-h-11 rounded-[0.625rem] border border-line-strong bg-white px-2 text-[0.9rem] font-semibold whitespace-nowrap transition-colors hover:border-maroon aria-pressed:border-maroon aria-pressed:bg-[#fbf0ea] aria-pressed:text-maroon sm:px-5 sm:text-base"
@@ -94,10 +98,10 @@ export function AttendancePage() {
 
       <Figures
         items={[
-          { label: 'Registered', value: inShift.length, tone: 'maroon' },
+          { label: 'Registered', value: inSlot.length, tone: 'maroon' },
           { label: 'Came', value: came, tone: 'success' },
-          { label: 'Not yet', value: inShift.length - came },
-          { label: 'Seats left', value: shift.available },
+          { label: 'Not yet', value: inSlot.length - came },
+          { label: 'Seats left', value: slot.available },
         ]}
       />
 
@@ -123,7 +127,7 @@ export function AttendancePage() {
         </div>
         {saveError && <div className="p-4"><Alert>{saveError}</Alert></div>}
         {list.length === 0 ? (
-          <EmptyState title={searching ? 'No devotee found' : inShift.length === 0 ? 'No devotees in this slot' : 'Everyone has come'}>
+          <EmptyState title={searching ? 'No devotee found' : inSlot.length === 0 ? 'No devotees in this slot' : 'Everyone has come'}>
             {searching ? 'Check the name or mobile number.' : undefined}
           </EmptyState>
         ) : (

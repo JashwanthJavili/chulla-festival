@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ClipboardList, House, LogOut, UserCheck } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { LoadingPanel } from '@/components/common/LoadingSpinner';
 import { EVENT_NAME, ROUTES } from '@/constants/appConstants';
 import { useAuth } from '@/features/admin/auth/AuthContext';
 
@@ -10,7 +11,7 @@ const NAV_ITEMS = [
   { to: ROUTES.attendance, label: 'Attendance', icon: UserCheck },
 ];
 
-/** The redirect is a convenience only. Real protection must come from Firebase Security Rules. */
+/** The redirect is a convenience only. `firestore.rules` and the server function do the protecting. */
 export function AdminLayout() {
   const { user, signOut } = useAuth();
   const { pathname } = useLocation();
@@ -19,6 +20,7 @@ export function AdminLayout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
+  if (user === undefined) return <LoadingPanel />;
   if (!user) return <Navigate to={ROUTES.adminLogin} state={{ from: pathname }} replace />;
 
   return (

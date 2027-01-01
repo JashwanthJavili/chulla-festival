@@ -1,13 +1,12 @@
-import type { ShiftStatistics } from './shift.types';
+import type { SlotStatistics } from './slot.types';
 
-export interface ShiftAttendance extends ShiftStatistics {
+export interface SlotAttendance extends SlotStatistics {
   attended: number;
 }
 
 export interface DashboardStatistics {
-  totalChullas: number;
   registeredChullas: number;
   availableChullas: number;
   attended: number;
-  shifts: ShiftAttendance[];
+  slots: SlotAttendance[];
 }

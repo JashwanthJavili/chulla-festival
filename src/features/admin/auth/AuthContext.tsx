@@ -1,8 +1,9 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { authService, type AdminUser } from '@/services/authService';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { signIn, signOut, watchAdmin, type AdminUser } from '@/services/authService';
 
 interface AuthContextValue {
-  user: AdminUser | null;
+  /** Undefined until it is known whether somebody is signed in. */
+  user: AdminUser | null | undefined;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -10,13 +11,15 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState(() => authService.getCurrentUser());
+  const [user, setUser] = useState<AdminUser | null>();
+  useEffect(() => watchAdmin(setUser), []);
+
   const value: AuthContextValue = {
     user,
-    signIn: async (email, password) => setUser(await authService.signIn(email, password)),
+    signIn: async (email, password) => setUser(await signIn(email, password)),
     signOut: async () => {
-      await authService.signOut();
       setUser(null);
+      await signOut();
     },
   };
   return <AuthContext value={value}>{children}</AuthContext>;

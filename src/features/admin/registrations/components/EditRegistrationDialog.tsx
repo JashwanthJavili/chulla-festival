@@ -4,7 +4,7 @@ import { Modal } from '@/components/common/Modal';
 import { useToast } from '@/components/common/Toast';
 import { RegistrationFields } from '@/features/registration/components/RegistrationFields';
 import { useRegistrationForm } from '@/features/registration/hooks/useRegistrationForm';
-import { updateRegistration } from '@/features/registration/services/registrationService';
+import { updateRegistration } from '@/services/festivalActions';
 import type { Registration } from '@/types/registration.types';
 
 const FORM_ID = 'edit-registration';

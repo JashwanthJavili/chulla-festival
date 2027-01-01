@@ -3,13 +3,14 @@ import type { RegistrationErrors } from '@/types/registration.types';
 export type AppErrorCode =
   | 'validation'
   | 'duplicate_contact'
-  | 'shift_full'
+  | 'slot_full'
   | 'capacity_invalid'
   | 'slot_invalid'
   | 'registration_closed'
   | 'chulla_unavailable'
   | 'not_found'
-  | 'inconsistent_data'
+  | 'not_ready'
+  | 'not_allowed'
   | 'invalid_credentials';
 
 /** An expected failure whose message is safe to show to the user. */

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { database } from '@/services/database';
-import { getErrorMessage } from '@/services/errors';
+import { getErrorMessage } from '@/domain/errors';
+import { subscribe } from '@/services/festivalData';
 
 /**
  * Loads data and reloads it whenever the database changes.
@@ -25,7 +25,7 @@ export function useLiveData<T>(load: () => Promise<T>) {
 
   useEffect(() => {
     void reload();
-    const unsubscribe = database.subscribe(() => void reload());
+    const unsubscribe = subscribe(() => void reload());
     return () => {
       unsubscribe();
       latestRequest.current++;

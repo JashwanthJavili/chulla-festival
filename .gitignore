@@ -4,3 +4,6 @@ dist
 .env
 .firebase
 firebase-debug.log
+functions/lib
+*-debug.log
+dist-emulator

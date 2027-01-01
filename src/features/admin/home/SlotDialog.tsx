@@ -5,10 +5,10 @@ import { Dropdown } from '@/components/common/Dropdown';
 import { Field, Input } from '@/components/common/Input';
 import { Modal } from '@/components/common/Modal';
 import { useToast } from '@/components/common/Toast';
-import { CHULLAS_PER_SHIFT, MAX_SHIFT_CAPACITY } from '@/constants/shiftConfig';
-import { getErrorMessage } from '@/services/errors';
-import { createShift, updateShift } from '@/services/shiftService';
-import type { ShiftStatistics } from '@/types/shift.types';
+import { CHULLAS_PER_SLOT, MAX_SLOT_CAPACITY } from '@/constants/slotConfig';
+import { getErrorMessage } from '@/domain/errors';
+import { createSlot, updateSlot } from '@/services/festivalActions';
+import type { SlotStatistics } from '@/types/slot.types';
 import { addMinutes, formatClockTime } from '@/utils/dateUtils';
 
 const FORM_ID = 'slot-form';
@@ -22,7 +22,7 @@ const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.
 
 interface SlotDialogProps {
   /** Omit to add a new slot. */
-  slot?: ShiftStatistics;
+  slot?: SlotStatistics;
   /** End of the last slot, used to suggest the next one. */
   previousEnd?: string;
   onClose: () => void;
@@ -32,7 +32,7 @@ export function SlotDialog({ slot, previousEnd = '08:00', onClose }: SlotDialogP
   const showToast = useToast();
   const [startTime, setStartTime] = useState(slot?.startTime ?? previousEnd);
   const [endTime, setEndTime] = useState(slot?.endTime ?? addMinutes(previousEnd, 30));
-  const [capacity, setCapacity] = useState(String(slot?.capacity ?? CHULLAS_PER_SHIFT));
+  const [capacity, setCapacity] = useState(String(slot?.capacity ?? CHULLAS_PER_SLOT));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const timeLocked = Boolean(slot && slot.registered > 0);
@@ -49,7 +49,7 @@ export function SlotDialog({ slot, previousEnd = '08:00', onClose }: SlotDialogP
     setError(null);
     const input = { startTime, endTime, capacity: capacity.trim() ? Number(capacity) : Number.NaN };
     try {
-      await (slot ? updateShift(slot.shiftNumber, timeLocked ? { capacity: input.capacity } : input) : createShift(input));
+      await (slot ? updateSlot(slot.slotNumber, timeLocked ? { capacity: input.capacity } : input) : createSlot(input));
       showToast(slot ? 'Slot saved.' : 'Slot added.');
       onClose();
     } catch (cause) {
@@ -86,7 +86,7 @@ export function SlotDialog({ slot, previousEnd = '08:00', onClose }: SlotDialogP
           inputMode="numeric"
           required
           min={slot ? slot.registered : 1}
-          max={MAX_SHIFT_CAPACITY}
+          max={MAX_SLOT_CAPACITY}
           value={capacity}
           onChange={(event) => setCapacity(event.target.value)}
         />

@@ -2,7 +2,7 @@ import type { Registration } from '@/types/registration.types';
 
 export interface RegistrationFilters {
   search: string;
-  shiftNumber: string;
+  slotNumber: string;
   chullaNumber: string;
 }
 export type SortKey = 'chullaNumber' | 'devoteeName' | 'prasadamItem' | 'createdAt';
@@ -11,7 +11,7 @@ export interface SortState {
   direction: 'asc' | 'desc';
 }
 
-export const NO_FILTERS: RegistrationFilters = { search: '', shiftNumber: '', chullaNumber: '' };
+export const NO_FILTERS: RegistrationFilters = { search: '', slotNumber: '', chullaNumber: '' };
 export const hasFilters = (filters: RegistrationFilters) => Object.values(filters).some((value) => value.trim());
 
 const compare = (a: Registration, b: Registration, key: SortKey) => {
@@ -32,7 +32,7 @@ export function filterAndSort(registrations: Registration[], filters: Registrati
           (isPhoneSearch
             ? registration.contactNumber.includes(digits.length > 10 ? digits.slice(-10) : digits)
             : registration.devoteeName.toLowerCase().includes(text))) &&
-        (!filters.shiftNumber || registration.shiftNumber === Number(filters.shiftNumber)) &&
+        (!filters.slotNumber || registration.slotNumber === Number(filters.slotNumber)) &&
         (chullaNumber === null || registration.chullaNumber === chullaNumber),
     )
     .sort((a, b) => compare(a, b, sort.key) * (sort.direction === 'asc' ? 1 : -1));

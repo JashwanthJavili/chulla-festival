@@ -25,7 +25,7 @@ export const EXPORT_COLUMNS: Column<Registration>[] = [
     width: 40,
     cell: (r) => ({ value: r.additionalIngredients.join(', '), type: String, wrap: true }),
   },
-  { header: header('Slot'), width: 22, value: (r) => formatTimeRange(r.shiftTiming) },
+  { header: header('Slot'), width: 22, value: (r) => formatTimeRange(r.slotTiming) },
   {
     header: header('Registration Date'),
     width: 24,
