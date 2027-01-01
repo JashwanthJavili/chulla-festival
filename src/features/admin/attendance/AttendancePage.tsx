@@ -79,7 +79,7 @@ export function AttendancePage() {
   return (
     <>
       <AdminHeader title="Attendance" />
-      <div role="group" aria-label="Slot" className="mb-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+      <div role="group" aria-label="Slot" className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(max(7.3rem,40%),1fr))] gap-2.5 sm:flex sm:flex-wrap">
         {data.slots.map((item) => (
           <button
             key={item.slotId}

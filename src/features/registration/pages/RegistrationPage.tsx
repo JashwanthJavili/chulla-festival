@@ -16,7 +16,7 @@ export function RegistrationPage() {
   const navigate = useNavigate();
   // Checked once, on opening, so a form being filled in another tab is never interrupted.
   const [alreadyRegistered] = useState(() => getMyRegistration() !== null);
-  const { data: status, error, reload } = useLiveData(getRegistrationStatus);
+  const { data: status, error } = useLiveData(getRegistrationStatus);
 
   // Someone who has registered on this device sees their Chulla number until they choose to come back here.
   if (alreadyRegistered) return <Navigate to={ROUTES.success} replace />;
@@ -24,7 +24,7 @@ export function RegistrationPage() {
   return (
     <>
       <FestivalHero isClosed={status?.isOpen === false} />
-      <div className="pt-10 sm:pt-12"><IngredientCarousel /></div>
+      <div className="pt-10 sm:pt-12"><IngredientCarousel showPhotos={Boolean(status || error)} /></div>
       <section id="register" aria-labelledby="register-title" className="px-4 pt-12 pb-14 sm:pt-16 sm:pb-20">
         <div className="mx-auto max-w-3xl">
           <h2 id="register-title" className="text-center text-3xl text-maroon sm:text-4xl">Devotee Registration</h2>
@@ -43,7 +43,7 @@ export function RegistrationPage() {
             )
           ) : (
             <div className="card">
-              {error ? <ErrorState message={error} onRetry={reload} /> : <LoadingPanel label="Checking available slots…" />}
+              {error ? <ErrorState message={error} onRetry={() => window.location.reload()} /> : <LoadingPanel label="Checking available slots…" />}
             </div>
           )}
         </div>

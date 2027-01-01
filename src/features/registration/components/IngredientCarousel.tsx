@@ -8,9 +8,10 @@ const COPIES = [0, 1, 2];
 
 /**
  * Photos drift by on their own and can be swiped, dragged or scrolled at any time.
+ * `showPhotos` lets the form load first on a slow connection.
  * The list is rendered three times and starts on the middle copy, so it can be swiped both ways without an end.
  */
-export function IngredientCarousel() {
+export function IngredientCarousel({ showPhotos }: { showPhotos: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const holdUntil = useRef(0);
   const drag = useRef<{ x: number; scroll: number } | null>(null);
@@ -88,12 +89,12 @@ export function IngredientCarousel() {
             {INGREDIENT_CATEGORIES.map((category) => (
               <li key={category.id} className="pr-4 sm:pr-5">
                 <img
-                  src={category.image}
+                  src={showPhotos ? category.image : undefined}
                   alt={copy === 1 ? `${category.name}: ${category.items.join(', ')}` : ''}
                   width={800}
                   height={600}
                   draggable={false}
-                  className="aspect-4/3 w-64 max-w-none rounded-xl border border-line object-cover shadow-card sm:w-80"
+                  className="aspect-4/3 w-64 max-w-none rounded-xl border border-line bg-cream object-cover text-transparent shadow-card sm:w-80"
                 />
               </li>
             ))}

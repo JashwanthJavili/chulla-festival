@@ -14,7 +14,7 @@ npm run build           # type check and production build
 ```
 
 - Registration page: `/`
-- Admin: `/admin`
+- Admin: `/admin-govinda-seva`
 
 ## Where the data is
 

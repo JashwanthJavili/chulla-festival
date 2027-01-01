@@ -10,11 +10,14 @@ export const FIELD_LIMITS = {
   ingredientCount: 20,
 } as const;
 
+/** Address of the admin pages. */
+const ADMIN = '/admin-govinda-seva';
+
 export const ROUTES = {
   register: '/',
   success: '/registration/success',
-  adminLogin: '/admin/login',
-  dashboard: '/admin',
-  registrations: '/admin/registrations',
-  attendance: '/admin/attendance',
+  adminLogin: `${ADMIN}/login`,
+  dashboard: ADMIN,
+  registrations: `${ADMIN}/registrations`,
+  attendance: `${ADMIN}/attendance`,
 } as const;

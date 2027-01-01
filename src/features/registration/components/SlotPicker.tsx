@@ -14,7 +14,7 @@ export function SlotPicker({ id, slots, value, onChange, error }: SlotPickerProp
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
       <legend className="mb-2.5 font-semibold">Select your slot</legend>
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-x-5 sm:gap-y-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(max(7.3rem,40%),1fr))] gap-2.5 sm:gap-x-5 sm:gap-y-3">
         {slots.map((slot, index) => (
           <label
             key={slot.slotId}

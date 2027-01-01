@@ -37,7 +37,7 @@ export const EXPORT_COLUMNS: Column<Registration>[] = [
 /** Downloads the registrations as an .xlsx file, in Chulla order. */
 export async function exportRegistrationsToExcel(registrations: Registration[]): Promise<void> {
   const { default: writeExcelFile } = await import('write-excel-file/browser');
-  const rows = registrations.toSorted((a, b) => a.chullaNumber - b.chullaNumber);
+  const rows = [...registrations].sort((a, b) => a.chullaNumber - b.chullaNumber);
   const today = toExcelDate(new Date()).toISOString().slice(0, 10);
   await writeExcelFile(rows, { columns: EXPORT_COLUMNS, sheet: 'Registrations', stickyRowsCount: 1 }).toFile(
     `chulla-registrations-${today}.xlsx`,

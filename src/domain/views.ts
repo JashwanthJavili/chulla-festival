@@ -9,8 +9,8 @@ import type { Saved } from './store';
 
 /** In order of time. */
 export const toSlotStatistics = (slots: Slot[]): SlotStatistics[] =>
-  slots
-    .toSorted((a, b) => `${a.startTime}${a.endTime}`.localeCompare(`${b.startTime}${b.endTime}`))
+  [...slots]
+    .sort((a, b) => `${a.startTime}${a.endTime}`.localeCompare(`${b.startTime}${b.endTime}`))
     .map(({ slotNumber, startTime, endTime, capacity, registeredCount }) => ({
       slotId: toSlotId(slotNumber),
       slotNumber,
