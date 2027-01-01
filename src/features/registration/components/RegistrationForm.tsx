@@ -52,7 +52,7 @@ export function RegistrationForm({ slots, onRegistered }: RegistrationFormProps)
         }}
         error={form.errors.slotNumber}
       />
-      {form.submitError && !form.errors.slotNumber && !form.errors.contactNumber && <Alert>{form.submitError}</Alert>}
+      {form.submitError && <Alert>{form.submitError}</Alert>}
       <Button type="submit" size="lg" loading={form.submitting} disabled={!canSubmit} className={`w-full ${canSubmit ? '' : 'disabled:bg-[#cf9fa6] disabled:opacity-100'}`}>
         {form.submitting ? 'Submitting…' : 'Submit Registration'}
       </Button>

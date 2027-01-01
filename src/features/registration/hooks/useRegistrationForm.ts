@@ -65,8 +65,10 @@ export function useRegistrationForm<T>({ idPrefix, initialValues = EMPTY, valida
     try {
       onSuccess(await submit(input));
     } catch (cause) {
-      if (cause instanceof AppError) showErrors(cause.fieldErrors);
-      setSubmitError(getErrorMessage(cause));
+      // A problem with one field is shown at that field only, and goes away when it is corrected.
+      const fieldErrors = cause instanceof AppError ? cause.fieldErrors : {};
+      showErrors(fieldErrors);
+      if (Object.keys(fieldErrors).length === 0) setSubmitError(getErrorMessage(cause));
     } finally {
       inFlight.current = false;
       setSubmitting(false);

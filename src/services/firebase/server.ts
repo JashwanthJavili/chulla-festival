@@ -15,7 +15,8 @@ export async function request<A extends Action>(action: A, payload: Requests[A][
     return (await callServer({ action, payload })).data as Requests[A]['result'];
   } catch (error) {
     const details = (error as { details?: { code?: AppErrorCode; fieldErrors?: RegistrationErrors } }).details;
-    if (details?.code) throw new AppError(details.code, (error as Error).message, details.fieldErrors);
+    // Firebase adds the HTTP status to the message, such as " [400]".
+    if (details?.code) throw new AppError(details.code, (error as Error).message.replace(/\s*\[\d{3}\]$/, ''), details.fieldErrors);
     throw error;
   }
 }
