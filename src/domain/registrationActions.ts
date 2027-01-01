@@ -14,7 +14,8 @@ import type { Saved, Store, Transaction } from './store';
 
 export async function readFestival(transaction: Transaction): Promise<Festival> {
   const festival = await transaction.getFestival();
-  if (!festival) throw new AppError('not_ready', 'Registration has not been set up yet. Please contact the Yatra team.');
+  // An empty document made by hand in the console does not count as set up.
+  if (!festival?.nextSlotNumber) throw new AppError('not_ready', 'Registration has not been set up yet. Please contact the Yatra team.');
   return festival;
 }
 

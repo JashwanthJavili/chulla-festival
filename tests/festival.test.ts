@@ -74,6 +74,16 @@ describe('a new festival', () => {
     await expect(book(1)).rejects.toMatchObject({ code: 'not_ready' });
   });
 
+  it('treats an empty festival document made by hand as not set up, and can still set it up', async () => {
+    ({ store, read } = createMemoryStore());
+    await store.runTransaction(async (transaction) => transaction.setFestival({} as never));
+    await expect(book(1)).rejects.toMatchObject({ code: 'not_ready' });
+    await expect(createSlot(store, { startTime: '10:00', endTime: '10:30', capacity: 5 })).rejects.toMatchObject({ code: 'not_ready' });
+    await setUpFestival(store);
+    expect((await book(1)).chullaNumber).toBe(1);
+    expectConsistent();
+  });
+
   it('stores each fact once: a registration holds no slot time and no second copy of its number', async () => {
     const { id } = await book(1);
     expect(Object.keys(record(id)).sort()).toEqual([

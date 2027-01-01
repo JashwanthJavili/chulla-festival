@@ -93,7 +93,7 @@ async function live<T>(key: string, watch: Watch<T>): Promise<T> {
 
 async function readFestival(): Promise<Festival> {
   const festival = await live<Festival | null>('festival', (module, next, fail) => module.watchFestival(next, fail));
-  if (!festival) throw new AppError('not_ready', 'Registration has not been set up yet. Please contact the Yatra team.');
+  if (!festival?.nextSlotNumber) throw new AppError('not_ready', 'Registration has not been set up yet. Please contact the Yatra team.');
   return festival;
 }
 const readSlots = () => live<Saved<Collections['slots']>[]>('slots', (module, next, fail) => module.watchCollection('slots', next, fail));
